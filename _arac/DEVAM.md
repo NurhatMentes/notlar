@@ -14,4 +14,4 @@ AKIŞ
 - Anlatıcı adı: "İlhan Berat Yılmam" (kullanıcı düzeltti).
 
 BİLİNEN EKSİKLER
-- YouTube adresi bulunamayan videolar: Irkların Yaratılışı (aday HikrMHTC88E), Mars Nükleer, ONLAR BİLİYORDU, ÜZERİ KAPATILMIŞ, Tüm Sırlarıyla MANİSA (aday 0DkXENVlN6o, başlık farklı), videoplayback.
+- YouTube adresi bulunamayanlar (çoğu kaldırılmış İBY videosu): 2 Kasım, 23 Kasım, 30 Kasım canlı yayınları, 3X11NG, Afyonkarahisar Boyut Kapısı, Antarktika, Anunnakiler, Doğmadan Önce Sözleşme, Derin Devlet, Dünya Dışı Varlıklarla İletişim (aday DZWKzYMx_xE), Sirius-Göbeklitepe, Görünenin Ötesinde (aday NO9l70vdQv0), Mars Nükleer, ONLAR BİLİYORDU, ÜZERİ KAPATILMIŞ, videoplayback.

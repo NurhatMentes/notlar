@@ -12,6 +12,10 @@ TAMAMLANDI
 SİTE SAYFALARI: Genel bakış (rastgele seçim + anlatıcı tablosu), Videolar, İddialar, Kişi/yer/kavram, Çapraz çelişkiler, Zaman çizelgesi (log ölçekli SVG + liste), Kontrol listesi, Bağlantı grafiği (canvas), Karşılaştır (kim ne demiş).
 YAYIN: GitHub Pages (repo public kaldıkça) + Cloudflare Pages (Cloudflare Kur.bat bir kez; sonra Yayinla.bat _site/ klasörünü wrangler ile yollar; repo private olabilir).
 
+KİTAPLAR: 30-Analiz/Kitaplar.md (109 kayıt, kitap_brief.md biçimi); sitede Kitaplar sayfası + not sayfasında kartlar.
+YOUTUBE EKLEME: "YouTube Ekle.bat" → yt_ekle.py (yt-dlp, 480p mp4 + .json bilgi) → iby/YouTube/ → transcribe.py (transkript frontmatter'ına youtube/kanal yazar) → BEKLEYEN.md.
+SİTE ADRESİ: https://notlar.rastirma.workers.dev (Cloudflare Workers static assets; wrangler.jsonc; Yayinla.bat = site_build + wrangler deploy + git push).
+
 AKIŞ
 - Yeni video: videoyu iby klasörüne koy → "Yeni Video Ekle.bat" → BEKLEYEN.md'deki mesajı Claude Code'a ver → notlar yazılır → normalize.py.
 - Yayın: "Yayinla.bat" (kullanıcı adı + parola sorar; aynı bilgilerle siteye girilir).

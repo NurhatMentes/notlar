@@ -1,5 +1,7 @@
 # iby video notları — durum (11.12.2026)
 
+KONUM: Notlar Obsidian kasasında: C:\Users\nurha\OneDrive\Beynim\🔭 400-Arastirma\{10-Kaynaklar,20-Kavramlar,30-Analiz,90-Dokumler}. F:\Nurhat\Arastirma içindeki aynı adlı klasörler oraya junction (mklink /J); site, betikler ve bat'lar F: yolunu kullanmaya devam eder.
+
 TAMAMLANDI
 - 41 video → 41 transkript (90-Dokumler), 40 not (10-Kaynaklar; JBidenPedofil kaldırıldı, SIĞINAĞI_2 kopya).
 - 86 kişi/yer/kavram notu (20-Kavramlar), zaman çizelgesi (30-Analiz/Zaman çizelgesi.md, 197 olay).

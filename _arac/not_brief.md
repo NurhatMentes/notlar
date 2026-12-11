@@ -53,3 +53,5 @@ Dosyayı Write ile kaydet; sonra bana yalnız şunu döndür: dosya yolu, iddia 
 - söyleyen: alanında kişi adını da wikilink yaz: söyleyen: [[İlhan Berat Yılmam]]
 - DEV UZAYLI RÖPORTAJI serisinde cevap veren varlık için söyleyen: "röportaj verilen varlık" yaz (adı yoksa).
 - Kanal ipucu: kök klasördeki "2 KASIM" canlı yayınında kanal "Konular ve Sorular" olarak geçiyor (İlhan Berat Yılmam + [[Hakan Hoca]] ortak yayını). Kasım 2022 canlı yayınlarında transkriptte aynı ad geçiyorsa kanal: "Konular ve Sorular" yaz.
+
+- Transkriptin frontmatter'ında `youtube:` ve/veya `kanal:` varsa (YouTube'dan indirilen videolar), not frontmatter'ına `youtube:` satırını `transkript:` satırının hemen üstüne aynen koy ve `kanal` değerini oradan al.

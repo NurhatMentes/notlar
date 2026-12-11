@@ -57,7 +57,15 @@ for d, v in vids:
     segs, info = pipe.transcribe(audio, language="tr", batch_size=8, vad_filter=True, beam_size=5)
     lines = [f"[{ts(s.start)}] {s.text.strip()}" for s in segs]
     rel = os.path.relpath(v, os.path.dirname(ROOT)).replace("\\", "/")
-    body = (f"---\ntype: transkript\ntitle: \"{t}\"\ndosya: \"{rel}\"\nsure_dk: {d/60:.1f}\n"
+    ek = ""
+    side = os.path.splitext(v)[0] + ".json"   # yt_ekle.py'nin yazdığı bilgi dosyası
+    if os.path.exists(side):
+        try:
+            import json as _j; m = _j.load(open(side, encoding="utf-8"))
+            if m.get("youtube"): ek += f"youtube: \"{m['youtube']}\"\n"
+            if m.get("kanal"): ek += f"kanal: \"{m['kanal']}\"\n"
+        except Exception: pass
+    body = (f"---\ntype: transkript\ntitle: \"{t}\"\ndosya: \"{rel}\"\nsure_dk: {d/60:.1f}\n{ek}"
             f"kaynak_notu: \"[[{t}]]\"\ntags: [islem/ham]\n---\n\n" + "\n".join(lines) + "\n")
     tmp = out + ".part"
     with open(tmp, "w", encoding="utf-8") as f:

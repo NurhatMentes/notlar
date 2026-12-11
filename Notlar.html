@@ -488,6 +488,16 @@ function parseEntityNote(rel, text){
   e.checks = parseChecks(sections.find(s=>s.title==="Kontrol edilecekler"), rel, e);
   return e;
 }
+function parseBooks(text){
+  const out=[];
+  for (const l of text.replace(/\r\n/g,"\n").split("\n")){
+    if (!/^- kitap:/.test(l)) continue;
+    const f={}; l.replace(/^- /,"").split(" | ").forEach(p=>{ const m=p.match(/^([^:]+):\s*(.*)$/); if(m) f[m[1].trim()]=m[2].trim(); });
+    const mentions=[]; for (const m of (f["anılan"]||"").matchAll(/\[\[([^\]]+)\]\](?:\s*\[(\d{2}:\d{2}:\d{2})\])?/g)) mentions.push({video:m[1], ts:m[2]||""});
+    out.push({title:f["kitap"]||"", author:f["yazar"]||"—", type:f["tür"]||"kitap", mentions, context:f["bağlam"]||"", status:f["durum"]||"", raw:l});
+  }
+  return out.sort((a,b)=>a.title.localeCompare(b.title,"tr"));
+}
 function parseTimeline(text){
   const out=[];
   for (const l of text.replace(/\r\n/g,"\n").split("\n")){
@@ -501,7 +511,7 @@ function parseTimeline(text){
 }
 
 /* ================== Veri ================== */
-const DB = {notes:[], byTitle:new Map(), claims:[], ents:new Map(), entNotes:new Map(), timeline:[], checks:[], xconf:[]};
+const DB = {notes:[], byTitle:new Map(), claims:[], ents:new Map(), entNotes:new Map(), timeline:[], checks:[], xconf:[], books:[]};
 function buildIndex(){
   DB.byTitle = new Map(DB.notes.map(n=>[n.title,n]));
   DB.claims = DB.notes.flatMap(n=>n.claims); DB.claims.forEach((c,i)=>c.gid=i);
@@ -539,11 +549,12 @@ function buildIndex(){
 }
 async function loadAll(doRender=true){
   if (store.mode!=="web") await store.loadFiles();
-  DB.notes=[]; DB.entNotes=new Map(); DB.timeline=[];
+  DB.notes=[]; DB.entNotes=new Map(); DB.timeline=[]; DB.books=[];
   for (const [rel,text] of store.files){
     if (rel.startsWith(DIR_NOTES+"/")) DB.notes.push(parseNote(rel,text));
     else if (rel.startsWith(DIR_ENT+"/")){ const e=parseEntityNote(rel,text); DB.entNotes.set(e.title,e); }
     else if (rel.startsWith(DIR_ANALIZ+"/") && /Zaman/.test(rel)) DB.timeline = parseTimeline(text);
+    else if (rel.startsWith(DIR_ANALIZ+"/") && /Kitap/.test(rel)) DB.books = parseBooks(text);
   }
   DB.notes.sort((a,b)=>a.title.localeCompare(b.title,"tr"));
   buildIndex(); render();
@@ -655,6 +666,7 @@ function viewHome(){
     <a class="stat" href="#/celiskiler"><div class="n">${DB.xconf.length}</div><div class="l">videolar arası çelişki</div></a>
     <a class="stat" href="#/zaman"><div class="n">${DB.timeline.length}</div><div class="l">tarihli iddia</div></a>
     <a class="stat" href="#/kontrol"><div class="n">${open}</div><div class="l">açık kontrol maddesi</div></a>
+    <a class="stat" href="#/kitaplar"><div class="n">${DB.books.length}</div><div class="l">anılan kitap / kaynak</div></a>
   </div>
   <div class="grid2" style="margin-top:14px">
     <div class="panel"><b>Kanallar</b>${hist(kanal, k=>k, k=>"#/videolar?kanal="+enc(k))}</div>
@@ -913,6 +925,28 @@ function viewCompare(q){
       <div class="m"><a href="#/not/${enc(c.note.title)}">${esc(c.note.title.length>48?c.note.title.slice(0,46)+"…":c.note.title)}</a> · ${stBadge(c.st)}</div>
       ${c.conflict?`<div class="conflict">${inline(c.conflict)}</div>`:""}</div>`).join("")}</div>`).join("") || `<div class="empty">Bu ada bağlanmış iddia yok.</div>`}</div>`;
 }
+const BOOK_ST = s => /^gerçek/.test(s) ? "des" : /^şüpheli/.test(s) ? "cur" : "dog";
+function bookCard(b, hideVideo){
+  const men = b.mentions.filter(m=>!hideVideo||m.video!==hideVideo);
+  return `<div class="card" style="cursor:default"><div class="t">${esc(b.title)} <span class="st ${BOOK_ST(b.status)}" style="margin-left:4px">${esc(b.status||"?")}</span></div>
+    <div class="meta"><span>${esc(b.author)}</span><span>${esc(b.type)}</span><span>${b.mentions.length} anma</span></div>
+    ${b.context?`<div style="font-size:13px">${inline(b.context)}</div>`:""}
+    <div style="font-size:13px">${men.map(m=>`<a href="#/not/${enc(m.video)}">${esc(m.video.length>44?m.video.slice(0,42)+"…":m.video)}</a>${m.ts?` <span class="tsl" data-jump="${enc(m.video)}|${secOf(m.ts)}">[${m.ts}]</span>`:""}`).join("<br>")}</div></div>`;
+}
+function viewBooks(q){
+  const s=low(q.get("q")||""), tur=q.get("tur")||"", st=q.get("durum")||"", sort=q.get("sort")||"ad";
+  const types=[...new Set(DB.books.map(b=>b.type))].sort(); const sts=[...new Set(DB.books.map(b=>b.status))].sort();
+  let list=DB.books.filter(b=>(!tur||b.type===tur)&&(!st||b.status===st)&&(!s||low(b.raw).includes(s)));
+  if (sort==="anma") list=[...list].sort((a,b)=>b.mentions.length-a.mentions.length);
+  const authors={}; DB.books.forEach(b=>{ if(b.author!=="—") authors[b.author]=(authors[b.author]||0)+1; });
+  return `<h1>Kitaplar ve yazılı kaynaklar</h1><div class="sub">${list.length} / ${DB.books.length} kaynak · videolarda anılan kitap, antik metin, makale ve belgeler · durum: <span class="st des">gerçek</span> bilinen eser, <span class="st dog">doğrulanmalı</span> adı/varlığı kesin değil, <span class="st cur">şüpheli</span> böyle bir eser bulunamıyor</div>
+  <div class="toolbar"><input class="search" data-q="q" placeholder="Kitap, yazar, bağlam ara…" value="${esc(q.get("q")||"")}">
+    <select class="f" data-q="tur"><option value="">Tüm türler</option>${types.map(t=>`<option ${t===tur?"selected":""}>${esc(t)}</option>`).join("")}</select>
+    <select class="f" data-q="durum"><option value="">Tüm durumlar</option>${sts.map(t=>`<option ${t===st?"selected":""}>${esc(t)}</option>`).join("")}</select>
+    <select class="f" data-q="sort"><option value="ad" ${sort==="ad"?"selected":""}>Ada göre</option><option value="anma" ${sort==="anma"?"selected":""}>En çok anılan</option></select></div>
+  ${Object.keys(authors).length?`<div class="panel" style="margin-bottom:14px"><b>Yazarlar</b><div style="margin-top:6px">${Object.entries(authors).sort((a,b)=>b[1]-a[1]).map(([a,n])=>`<a class="chip" href="${qhref("kitaplar",q,{q:a})}">${esc(a)} · ${n}</a>`).join("")}</div></div>`:""}
+  <div class="cards">${list.map(b=>bookCard(b)).join("")||`<div class="empty">${DB.books.length?"Sonuç yok.":"Kitap listesi yok (30-Analiz/Kitaplar.md)."}</div>`}</div>`;
+}
 function viewChecks(q){
   const s=low(q.get("q")||""), done=q.get("durum")||"acik", owner=q.get("not")||"";
   let list = DB.checks.filter(c=>(done==="hepsi"||(done==="acik"?!c.done:c.done))&&(!owner||c.owner.title===owner)&&(!s||low(c.text+" "+c.owner.title).includes(s)));
@@ -933,6 +967,8 @@ function viewNote(title, q){
   const sec = n.sections.map(s=>{
     if (s.title==="İddialar") return `<h2>İddialar <span class="sub" style="font-weight:400">(${n.claims.length})</span></h2>${bar(n.stCount)}<div class="claims" style="margin-top:6px">${n.claims.map(c=>claimRow(c,false)).join("")}</div>`;
     if (s.title==="Kontrol edilecekler") return `<h2>Kontrol edilecekler <span class="sub" style="font-weight:400">(${n.checks.filter(c=>!c.done).length} açık)</span></h2>${checkList(n.checks,false)}`;
+    if (/^Anılan kitap/.test(s.title)){ const bks=DB.books.filter(b=>b.mentions.some(m=>m.video===n.title));
+      return `<h2>${esc(s.title)}</h2>${bks.length?`<div class="cards" style="margin-bottom:10px">${bks.map(b=>bookCard(b,n.title)).join("")}</div>`:""}<div class="md">${mdBlock(s.lines.join("\n"))}</div>`; }
     return `<h2>${esc(s.title)}</h2><div class="md">${mdBlock(s.lines.join("\n"))}</div>`;
   }).join("");
   const trAvail = store.mode!=="web" || store.webTr.size>0;
@@ -1047,6 +1083,7 @@ function renderSide(path){
     <a class="item ${on("celiskiler")}" href="#/celiskiler">Çapraz çelişkiler <span class="count">${DB.xconf.length}</span></a>
     <a class="item ${on("zaman")}" href="#/zaman">Zaman çizelgesi <span class="count">${DB.timeline.length}</span></a>
     <a class="item ${on("kontrol")}" href="#/kontrol">Kontrol listesi <span class="count">${open}</span></a>
+    <a class="item ${on("kitaplar")}" href="#/kitaplar">Kitaplar <span class="count">${DB.books.length}</span></a>
     <a class="item ${on("grafik")}" href="#/grafik">Bağlantı grafiği</a>
     <a class="item ${on("karsilastir")}" href="#/karsilastir">Karşılaştır</a>
     <div class="sep"></div>
@@ -1073,6 +1110,7 @@ function render(keepScroll){
   else if (path==="zaman") html=viewTimeline(q);
   else if (path==="kontrol") html=viewChecks(q);
   else if (path==="grafik") html=viewGraph(q);
+  else if (path==="kitaplar") html=viewBooks(q);
   else if (path==="karsilastir") html=viewCompare(q);
   else if (path.startsWith("varlik/")) html=viewEntity(decodeURIComponent(path.slice(7)));
   else if (path.startsWith("not/")) html=viewNote(decodeURIComponent(path.slice(4)), q);

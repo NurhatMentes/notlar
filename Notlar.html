@@ -159,6 +159,39 @@ mark{background:#ffe98a;color:#000;border-radius:2px}
 .modal textarea{flex:1;width:100%;margin:10px 0;font-family:Consolas,monospace;font-size:13px;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;resize:none}
 .toast{position:fixed;bottom:18px;right:18px;background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:8px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:20}
 .toast.show{opacity:.95}
+/* grafik */
+.gwrap{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;height:min(72vh,720px)}
+.gwrap canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+.gwrap canvas.drag{cursor:grabbing}
+.ginfo{position:absolute;left:12px;bottom:12px;max-width:320px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.ginfo b{font-size:14px}
+.glegend{position:absolute;right:12px;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.glegend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}
+/* log zaman çizelgesi */
+.tlchart{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px 6px 4px;overflow-x:auto;margin-bottom:14px}
+.tlchart svg{display:block;min-width:900px;width:100%;font-family:inherit}
+.tlchart .dot{cursor:pointer;stroke:var(--bg);stroke-width:1.5}
+.tlchart .dot:hover{stroke:var(--ink);stroke-width:2}
+.tlchart .tick{stroke:var(--line)} .tlchart .tl-lab{fill:var(--muted);font-size:11px}
+.tlchart .tl-era{fill:var(--muted);font-size:10px;opacity:.8}
+.tip{position:fixed;z-index:30;pointer-events:none;background:var(--ink);color:var(--bg);padding:7px 10px;border-radius:8px;font-size:12px;max-width:340px;line-height:1.4;opacity:0;transition:opacity .1s}
+.tip.show{opacity:.96}
+/* karşılaştırma */
+.cmp{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;align-items:start}
+.cmp .col{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
+.cmp .col h3{margin:0 0 6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cmp .ci{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.cmp .ci:last-child{border-bottom:none}
+.cmp .ci .m{font-size:12px;color:var(--muted);margin-top:3px}
+.scores{width:100%;border-collapse:collapse;font-size:14px}
+.scores th{text-align:left;font-weight:600;color:var(--muted);font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line)}
+.scores td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.scores tr:hover td{background:var(--soft)}
+.scores .bar{width:160px;height:8px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pick .panel{position:relative}
+.pick .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.kbd{font-family:Consolas,monospace;font-size:12px;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:0 5px}
 @media (max-width:1100px){.note-layout{grid-template-columns:1fr}.tr{position:static;max-height:70vh}}
 @media (max-width:760px){
   .app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
@@ -166,7 +199,7 @@ mark{background:#ffe98a;color:#000;border-radius:2px}
   nav.side .brand{width:100%;margin-bottom:6px}
   nav.side .sep,nav.side .conn,nav.side .stitem{display:none}
   nav.side a.item{padding:5px 9px;font-size:14px}
-  main{padding:16px}.grid2,.ent-cols{grid-template-columns:1fr}input.search{min-width:0;width:100%}
+  main{padding:16px}.grid2,.ent-cols,.pick{grid-template-columns:1fr}input.search{min-width:0;width:100%}.gwrap{height:62vh}
 }
 </style>
 </head>
@@ -221,6 +254,7 @@ function linkify(html){ // html escape edilmiş olmalı
 function tsLinks(html){
   return html.replace(/(<a href="#\/not\/([^"]+)">[^<]*<\/a>)\s*\[(\d{2}:\d{2}:\d{2})\]/g, (m,a,t,ts)=>`${a} <span class="tsl" data-jump="${t}|${secOf(ts)}">[${ts}]</span>`);
 }
+const whoOf = c => unlink(c.who).replace(/\s*\(.*\)$/,"").trim()||"anlatıcı";
 const inline = s => tsLinks(linkify(esc(s))).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>");
 function mdBlock(text){
   const out=[]; let inList=false;
@@ -493,6 +527,15 @@ function buildIndex(){
   DB.checks = [...DB.notes.flatMap(n=>n.checks), ...[...DB.entNotes.values()].flatMap(e=>e.checks)];
   DB.checks.forEach((c,i)=>c.gid=i);
   DB.xconf = [...DB.entNotes.values()].flatMap(e=>e.conflicts);
+  // anlatıcı puan tablosu
+  const sp = new Map();
+  for (const c of DB.claims){
+    const w = whoOf(c); let r = sp.get(w);
+    if (!r){ r={name:w, n:0, st:{dog:0,cel:0,des:0,cur:0,oth:0}, videos:new Set(), topics:{}}; sp.set(w,r); }
+    r.n++; r.st[c.st]++; r.videos.add(c.note);
+    for (const m of c.rel.matchAll(/\[\[([^\]|]+)/g)) r.topics[m[1]]=(r.topics[m[1]]||0)+1;
+  }
+  DB.speakers = [...sp.values()].sort((a,b)=>b.n-a.n);
 }
 async function loadAll(doRender=true){
   if (store.mode!=="web") await store.loadFiles();
@@ -619,8 +662,27 @@ function viewHome(){
   </div>
   <h2>En çok geçen adlar <span class="sub" style="font-weight:400;font-size:13px">(çerçeveli olanların kendi notu var)</span></h2>
   <div class="panel">${top.map(e=>`<a class="chip ${e.note?"has":""}" href="#/varlik/${enc(e.name)}">${esc(e.name)} · ${e.notes.size}</a>`).join("")}</div>
+  <h2>Bugün ne bakayım? <button class="btn small" data-act="shuffle" style="margin-left:6px">Başka seç</button></h2>
+  <div class="grid2">${homePicks()}</div>
+  <h2>Anlatıcılar <a class="btn small" href="#/karsilastir" style="margin-left:6px">Tam tablo</a></h2>
+  <div class="panel">${scoreTable(DB.speakers.slice(0,6))}</div>
   <h2>En çok çürütülen veya çelişkili iddia içeren videolar</h2>
   <div class="cards">${[...DB.notes].sort((a,b)=>(b.stCount.cur+b.stCount.cel)-(a.stCount.cur+a.stCount.cel)).slice(0,6).map(card).join("")}</div>`;
+}
+function homePicks(){
+  const pick = a => a.length ? a[Math.floor(Math.random()*a.length)] : null;
+  const ch = pick(DB.checks.filter(c=>!c.done)); const cl = pick(DB.claims.filter(c=>c.st==="cel"||c.st==="dog"));
+  return `<div class="panel"><div class="sub" style="margin-bottom:6px">Açık bir kontrol maddesi</div>${ch?checkList([ch],true):"—"}</div>
+    <div class="panel claims"><div class="sub" style="margin-bottom:6px">Rastgele bir iddia</div>${cl?claimRow(cl,true):"—"}</div>`;
+}
+function scoreTable(rows){
+  if (!rows.length) return `<div class="empty">Yok.</div>`;
+  const pct = (r,k)=>Math.round(r.st[k]/r.n*100);
+  return `<table class="scores"><tr><th>Anlatıcı</th><th>İddia</th><th>Video</th><th>Dağılım</th><th>Çelişki + çürütme</th><th>En çok değindiği</th></tr>
+  ${rows.map(r=>`<tr><td><a href="#/varlik/${enc(r.name)}">${esc(r.name)}</a></td><td>${r.n}</td><td>${r.videos.size}</td>
+    <td>${bar(r.st)}<div class="sub" style="font-size:11px;margin:2px 0 0">${ST_KEYS.map(k=>`<span style="color:${ST[k].color}">${pct(r,k)}%</span>`).join(" · ")}</div></td>
+    <td><b style="color:${pct(r,"cel")+pct(r,"cur")>=15?"var(--s-cel)":"inherit"}">%${pct(r,"cel")+pct(r,"cur")}</b> <a class="chip" style="font-size:12px" href="#/iddialar?who=${enc(r.name)}&st=cel,cur">gör</a></td>
+    <td>${Object.entries(r.topics).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([t,n])=>`<a class="chip" style="font-size:12px" href="#/karsilastir?ad=${enc(t)}">${esc(t)} ${n}</a>`).join("")}</td></tr>`).join("")}</table>`;
 }
 function viewVideos(q){
   const kanallar = [...new Set(DB.notes.map(n=>n.kanal||"bilinmiyor"))].sort((a,b)=>a.localeCompare(b,"tr"));
@@ -705,11 +767,148 @@ function viewTimeline(q){
       <div>${inline(t.event)}</div>
       ${t.accepted&&t.accepted!=="—"?`<div class="acc"><b>Kabul gören:</b> ${inline(t.accepted)}</div>`:""}
       <div class="src">${t.video?`<a href="#/not/${enc(t.video)}">${esc(t.video)}</a>`:""} ${t.ts&&t.video?`<span class="tsl" data-jump="${enc(t.video)}|${secOf(t.ts)}">[${t.ts}]</span>`:""} ${t.who?`· ${inline(t.who)}`:""}</div></div>`; }).join("");
-  return `<h1>Zaman çizelgesi</h1><div class="sub">${list.length} / ${DB.timeline.length} tarihli iddia · videoların verdiği tarih ile kabul gören tarih yan yana</div>
+  return `<h1>Zaman çizelgesi</h1><div class="sub">${list.length} / ${DB.timeline.length} tarihli iddia · logaritmik ölçek: sol uç milyonlarca yıl önce, sağ uç bugün · renk = durum · noktaya tıkla, videoda o dakikaya git</div>
+  ${timelineChart(list)}
   <div class="toolbar"><input class="search" data-q="q" placeholder="Olay, video, kişi ara…" value="${esc(q.get("q")||"")}">
     ${ST_KEYS.map(k=>`<a class="chip ${st.includes(k)?"on":""}" href="${qhref("zaman",q,{st:toggle(k)})}">${ST[k].label}</a>`).join("")}
     <a class="chip ${acc?"on":""}" href="${qhref("zaman",q,{kabul:acc?"":"1"})}">Yalnız kabul gören tarihi olanlar</a></div>
   ${items?`<div class="tl">${items}</div>`:`<div class="empty">${DB.timeline.length?"Sonuç yok.":"Zaman çizelgesi dosyası yok (30-Analiz/Zaman çizelgesi.md)."}</div>`}`;
+}
+function timelineChart(list){
+  if (!list.length) return "";
+  const NOW = new Date().getFullYear(), W=1000, PADL=70, PADR=40, TOP=34, LANE=13, R=5.5;
+  const maxLog = Math.log10(Math.max(...list.map(t=>Math.max(NOW-t.year,1)))+1) + 0.15;
+  const xOf = y => { const ago = NOW - y; if (ago < 0) return W-PADR + Math.min(30, -ago*2); return PADL + (1 - Math.log10(ago+1)/maxLog) * (W-PADL-PADR); };
+  const pts = list.map(t=>({t, x:xOf(t.year)})).sort((a,b)=>a.x-b.x);
+  const lanes=[]; for (const p of pts){ let i=lanes.findIndex(lx=>p.x-lx>R*2+1); if(i<0){i=lanes.length; lanes.push(p.x);} else lanes[i]=p.x; p.lane=i; }
+  const H = TOP + Math.max(lanes.length,4)*LANE + 30;
+  const ticks = [10000000,1000000,100000,10000,3000,1000,100];
+  const lab = ago => { if (ago>=1000000) return `${ago/1000000} milyon yıl önce`; if (ago>=100000) return `${ago/1000} bin yıl önce`;
+    const y = NOW-ago; const r = Math.round(Math.abs(y)/100)*100; return y<0 ? `≈ M.Ö. ${r.toLocaleString("tr")}` : `≈ ${r||y}`; };
+  const tk = ticks.filter(a=>Math.log10(a+1)<=maxLog).map(a=>{ const x=xOf(NOW-a); return `<line class="tick" x1="${x}" x2="${x}" y1="${TOP-8}" y2="${H-26}"/><text class="tl-lab" x="${x}" y="${H-12}" text-anchor="middle">${lab(a)}</text>`; }).join("");
+  const now = `<line class="tick" x1="${W-PADR}" x2="${W-PADR}" y1="${TOP-8}" y2="${H-26}"/><text class="tl-lab" x="${W-PADR}" y="${H-12}" text-anchor="middle">bugün</text>`;
+  const eras = [["Jeolojik",xOf(NOW-5000000)],["Buzul çağı",xOf(NOW-30000)],["Neolitik",xOf(NOW-7000)],["Antik",xOf(NOW-2500)],["Modern",xOf(NOW-150)]].map(([n,x])=>`<text class="tl-era" x="${x}" y="${TOP-16}" text-anchor="middle">${n}</text>`).join("");
+  const dots = pts.map(p=>{ const t=p.t; const col = ST[t.st]?ST[t.st].color:"var(--s-oth)";
+    const tip = esc(`${yearLabel(t.year)} · ${unlink(t.event)}${t.accepted&&t.accepted!=="—"?" · kabul gören: "+unlink(t.accepted):""} · ${t.video}`);
+    return `<circle class="dot" cx="${p.x.toFixed(1)}" cy="${TOP+p.lane*LANE}" r="${R}" fill="${col}" data-tip="${tip}" ${t.video?`data-jump="${enc(t.video)}|${t.ts?secOf(t.ts):0}"`:""}/>`; }).join("");
+  return `<div class="tlchart"><svg viewBox="0 0 ${W} ${H}" height="${H}">${eras}${tk}${now}${dots}</svg></div>`;
+}
+
+/* ================== Grafik (kuvvet yönlendirmeli, canvas) ================== */
+const G = {nodes:[], edges:[], sel:null, hover:null, tx:0, ty:0, k:1, run:0, raf:0};
+const GCOL = {video:"#3b5bdb", "Kişi":"#c2410c", "Yer":"#2f855a", "Kavram":"#b7791f"};
+function viewGraph(q){
+  const min = +(q.get("min")||3), types = (q.get("tur")||"Kişi,Yer,Kavram").split(",");
+  const opts = [2,3,4,6,8].map(v=>`<option value="${v}" ${v===min?"selected":""}>en az ${v} videoda geçenler</option>`).join("");
+  const tog = t => { const set=new Set(types); set.has(t)?set.delete(t):set.add(t); return [...set].join(","); };
+  return `<h1>Bağlantı grafiği</h1><div class="sub">Mavi = video; diğer renkler = kişi / yer / kavram. Çizgi: o ad o videoda geçiyor. Yakın duran düğümler aynı videolarda anılıyor; kümeler kendiliğinden oluşur. Tıkla: komşuları öne çıkar · çift tıkla: sayfasına git · tekerlek: yakınlaştır · sürükle: taşı</div>
+  <div class="toolbar"><select class="f" data-q="min">${opts}</select>
+    ${["Kişi","Yer","Kavram"].map(t=>`<a class="chip ${types.includes(t)?"on":""}" href="${qhref("grafik",q,{tur:tog(t)})}">${t}</a>`).join("")}
+    <input class="search" id="gfind" placeholder="Düğüm ara ve odaklan…" style="min-width:220px">
+    <button class="btn small" data-act="gfit">Sığdır</button></div>
+  <div class="gwrap"><canvas id="gcv"></canvas>
+    <div class="glegend"><span><i style="background:${GCOL.video}"></i>Video</span><span><i style="background:${GCOL["Kişi"]}"></i>Kişi</span><span><i style="background:${GCOL["Yer"]}"></i>Yer</span><span><i style="background:${GCOL["Kavram"]}"></i>Kavram</span></div>
+    <div class="ginfo" id="ginfo" style="display:none"></div></div>`;
+}
+function graphBuild(min, types){
+  const nodes=[], edges=[], idx=new Map();
+  const add = n => { idx.set(n.id, nodes.length); nodes.push(n); };
+  for (const e of DB.ents.values()) if (e.notes.size>=min && types.includes(e.type)) add({id:"e:"+e.name, label:e.name, type:e.type, deg:e.notes.size, ent:e});
+  const used = new Set();
+  for (const e of DB.ents.values()) if (idx.has("e:"+e.name)) for (const n of e.notes){ used.add(n); }
+  for (const n of used) add({id:"v:"+n.title, label:n.title, type:"video", deg:0, note:n});
+  for (const e of DB.ents.values()) if (idx.has("e:"+e.name)) for (const n of e.notes){ const a=idx.get("e:"+e.name), b=idx.get("v:"+n.title); edges.push([a,b]); nodes[b].deg++; }
+  const R = Math.sqrt(nodes.length)*40;
+  nodes.forEach((n,i)=>{ const a=i/nodes.length*Math.PI*2*7.1; const r=R*(0.3+0.7*Math.random()); n.x=Math.cos(a)*r; n.y=Math.sin(a)*r; n.vx=0; n.vy=0; n.r=4+Math.sqrt(n.deg)*1.6; });
+  G.nodes=nodes; G.edges=edges; G.sel=null; G.hover=null; G.run=320;
+  G.adj = nodes.map(()=>new Set()); edges.forEach(([a,b])=>{G.adj[a].add(b);G.adj[b].add(a);});
+}
+function graphTick(){
+  const N=G.nodes, E=G.edges, alpha = G.run/320;
+  const rep = 1400*alpha+200, spring=0.012, grav=0.012*alpha+0.004;
+  for (let i=0;i<N.length;i++){ const a=N[i]; for (let j=i+1;j<N.length;j++){ const b=N[j]; let dx=b.x-a.x, dy=b.y-a.y; let d2=dx*dx+dy*dy+0.01; if(d2>90000) continue; const f=rep/d2; const d=Math.sqrt(d2); dx/=d; dy/=d; a.vx-=dx*f; a.vy-=dy*f; b.vx+=dx*f; b.vy+=dy*f; } }
+  for (const [i,j] of E){ const a=N[i], b=N[j]; const dx=b.x-a.x, dy=b.y-a.y; const d=Math.sqrt(dx*dx+dy*dy)+0.01; const f=(d-60)*spring; a.vx+=dx/d*f; a.vy+=dy/d*f; b.vx-=dx/d*f; b.vy-=dy/d*f; }
+  for (const n of N){ if(n.fixed) { n.vx=n.vy=0; continue; } n.vx-=n.x*grav; n.vy-=n.y*grav; n.vx*=0.6; n.vy*=0.6; n.x+=n.vx; n.y+=n.vy; }
+  if (G.run>0) G.run--;
+}
+function graphFit(){
+  const cv=$("#gcv"); if(!cv||!G.nodes.length) return; const xs=G.nodes.map(n=>n.x), ys=G.nodes.map(n=>n.y);
+  const minx=Math.min(...xs), maxx=Math.max(...xs), miny=Math.min(...ys), maxy=Math.max(...ys);
+  const w=cv.clientWidth, h=cv.clientHeight; G.k=Math.min(w/(maxx-minx+120), h/(maxy-miny+120), 2.2); G.tx=w/2-(minx+maxx)/2*G.k; G.ty=h/2-(miny+maxy)/2*G.k;
+}
+function graphDraw(){
+  const cv=$("#gcv"); if(!cv) return; const dpr=window.devicePixelRatio||1; const w=cv.clientWidth, h=cv.clientHeight;
+  if (cv.width!==w*dpr||cv.height!==h*dpr){ cv.width=w*dpr; cv.height=h*dpr; }
+  const c=cv.getContext("2d"); c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,w,h);
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  c.save(); c.translate(G.tx,G.ty); c.scale(G.k,G.k);
+  const focus = G.sel!=null ? G.sel : G.hover; const nb = focus!=null ? G.adj[focus] : null;
+  c.lineWidth=1/G.k;
+  for (const [i,j] of G.edges){ const a=G.nodes[i], b=G.nodes[j]; const on = nb && (i===focus||j===focus);
+    c.strokeStyle = on ? (dark?"rgba(255,255,255,.75)":"rgba(0,0,0,.6)") : (dark?"rgba(255,255,255,.08)":"rgba(0,0,0,.08)"); c.lineWidth=(on?1.6:0.8)/G.k;
+    c.beginPath(); c.moveTo(a.x,a.y); c.lineTo(b.x,b.y); c.stroke(); }
+  for (let i=0;i<G.nodes.length;i++){ const n=G.nodes[i]; const dim = nb && !(i===focus||nb.has(i));
+    c.globalAlpha = dim?0.18:1; c.fillStyle=GCOL[n.type]||"#888"; c.beginPath(); c.arc(n.x,n.y,n.r,0,Math.PI*2); c.fill();
+    if (i===focus){ c.strokeStyle=dark?"#fff":"#000"; c.lineWidth=2/G.k; c.stroke(); } }
+  c.globalAlpha=1; c.fillStyle=dark?"#e7e7ea":"#1d1f24"; c.textBaseline="middle";
+  for (let i=0;i<G.nodes.length;i++){ const n=G.nodes[i]; const show = (n.r*G.k>7 && n.type!=="video") || i===focus || (nb&&nb.has(i)) || G.k>1.6;
+    if (!show) continue; if (nb && !(i===focus||nb.has(i))) continue;
+    const fs = Math.max(10, Math.min(13, 9+n.r*0.5))/G.k; c.font=`${i===focus?"bold ":""}${fs}px Segoe UI, system-ui`; const t = n.type==="video" && n.label.length>38 ? n.label.slice(0,36)+"…" : n.label;
+    c.fillText(t, n.x+n.r+3/G.k, n.y); }
+  c.restore();
+}
+function graphLoop(){ if (!$("#gcv")) { cancelAnimationFrame(G.raf); return; } graphTick(); graphDraw(); G.raf=requestAnimationFrame(graphLoop); }
+function graphStart(q){
+  graphBuild(+(q.get("min")||3), (q.get("tur")||"Kişi,Yer,Kavram").split(","));
+  const cv=$("#gcv"); G.k=0.8; G.tx=cv.clientWidth/2; G.ty=cv.clientHeight/2; cancelAnimationFrame(G.raf); G.raf=requestAnimationFrame(graphLoop); setTimeout(graphFit, 1500);
+  const pos = ev => { const r=cv.getBoundingClientRect(); return {x:(ev.clientX-r.left-G.tx)/G.k, y:(ev.clientY-r.top-G.ty)/G.k}; };
+  const hit = p => { let best=-1, bd=1e9; G.nodes.forEach((n,i)=>{ const d=Math.hypot(n.x-p.x,n.y-p.y); if (d<Math.max(n.r,6/G.k)+3/G.k && d<bd){bd=d;best=i;} }); return best; };
+  let drag=null, moved=false, lastTap=0;
+  cv.onpointerdown = ev => { cv.setPointerCapture(ev.pointerId); const p=pos(ev); const i=hit(p); drag={i, sx:ev.clientX, sy:ev.clientY, tx:G.tx, ty:G.ty}; moved=false; if(i>=0){ G.nodes[i].fixed=true; } cv.classList.add("drag"); };
+  cv.onpointermove = ev => { if (drag){ const dx=ev.clientX-drag.sx, dy=ev.clientY-drag.sy; if (Math.hypot(dx,dy)>3) moved=true;
+      if (drag.i>=0){ const p=pos(ev); G.nodes[drag.i].x=p.x; G.nodes[drag.i].y=p.y; if(G.run<40) G.run=40; } else { G.tx=drag.tx+dx; G.ty=drag.ty+dy; } }
+    else { const i=hit(pos(ev)); if (i!==G.hover){ G.hover=i>=0?i:null; cv.style.cursor=i>=0?"pointer":"grab"; } } };
+  cv.onpointerup = ev => { cv.classList.remove("drag"); if (drag && drag.i>=0) G.nodes[drag.i].fixed=false;
+    if (drag && !moved){ const i=drag.i; const now=Date.now();
+      if (i>=0 && G.sel===i && now-lastTap<450){ const n=G.nodes[i]; location.hash = n.type==="video" ? "#/not/"+enc(n.label) : "#/varlik/"+enc(n.label); }
+      else { G.sel = i>=0 ? i : null; graphInfo(); } lastTap=now; }
+    drag=null; };
+  cv.ondblclick = ev => { const i=hit(pos(ev)); if(i>=0){ const n=G.nodes[i]; location.hash = n.type==="video" ? "#/not/"+enc(n.label) : "#/varlik/"+enc(n.label); } };
+  cv.onwheel = ev => { ev.preventDefault(); const r=cv.getBoundingClientRect(); const mx=ev.clientX-r.left, my=ev.clientY-r.top; const f=ev.deltaY<0?1.15:1/1.15; const nk=Math.min(6,Math.max(0.15,G.k*f)); G.tx=mx-(mx-G.tx)*(nk/G.k); G.ty=my-(my-G.ty)*(nk/G.k); G.k=nk; };
+  $("#gfind").oninput = ev => { const s=low(ev.target.value); if(!s) return; const i=G.nodes.findIndex(n=>low(n.label).includes(s)); if(i>=0){ G.sel=i; const n=G.nodes[i]; G.k=Math.max(G.k,1.4); G.tx=cv.clientWidth/2-n.x*G.k; G.ty=cv.clientHeight/2-n.y*G.k; graphInfo(); } };
+}
+function graphInfo(){
+  const box=$("#ginfo"); if(!box) return; if (G.sel==null){ box.style.display="none"; return; }
+  const n=G.nodes[G.sel]; const nbs=[...G.adj[G.sel]].map(i=>G.nodes[i]).sort((a,b)=>b.deg-a.deg);
+  const link = n.type==="video" ? "#/not/"+enc(n.label) : "#/varlik/"+enc(n.label);
+  box.style.display="block";
+  box.innerHTML = `<b><a href="${link}">${esc(n.label)}</a></b> <span class="sub" style="font-size:12px">${n.type==="video"?"video":n.type} · ${nbs.length} bağlantı</span>
+    <div style="margin-top:6px;max-height:140px;overflow:auto">${nbs.slice(0,30).map(m=>`<a class="chip" style="font-size:12px" href="${m.type==="video"?"#/not/":"#/varlik/"}${enc(m.label)}">${esc(m.label.length>34?m.label.slice(0,32)+"…":m.label)}</a>`).join("")}</div>
+    ${n.type!=="video"?`<div style="margin-top:6px"><a class="btn small" href="#/karsilastir?ad=${enc(n.label)}">Kim ne demiş →</a></div>`:""}`;
+}
+
+/* ================== Karşılaştırma: bir ad için kim ne demiş ================== */
+function viewCompare(q){
+  const ad = q.get("ad")||"";
+  const names = [...DB.ents.values()].filter(e=>DB.claims.some(c=>c.line.includes("[["+e.name+"]]"))).sort((a,b)=>b.notes.size-a.notes.size);
+  const sel = `<select class="f" data-q="ad" style="max-width:360px"><option value="">Bir ad seç…</option>${names.map(e=>`<option value="${esc(e.name)}" ${e.name===ad?"selected":""}>${esc(e.name)} (${e.notes.size} video)</option>`).join("")}</select>`;
+  if (!ad) return `<h1>Karşılaştır</h1><div class="sub">Bir kişi, yer ya da kavram seç; her anlatıcının o konuda ne söylediği yan yana dizilir. Aşağıda anlatıcıların genel tablosu.</div>
+    <div class="toolbar">${sel}<input class="search" data-q="q" placeholder="Anlatıcı tablosunda ara…" value="${esc(q.get("q")||"")}"></div>
+    <h2>Anlatıcı tablosu <span class="sub" style="font-size:13px;font-weight:400">(çelişki + çürütme oranı yüksek olanlar turuncu)</span></h2>
+    <div class="panel" style="overflow-x:auto">${scoreTable(DB.speakers.filter(r=>r.n>=3 && (!q.get("q")||low(r.name).includes(low(q.get("q"))))))}</div>`;
+  const needle="[["+ad+"]]"; const claims = DB.claims.filter(c=>c.line.includes(needle));
+  const by = new Map(); for (const c of claims){ const w=whoOf(c); if(!by.has(w)) by.set(w,[]); by.get(w).push(c); }
+  const cols = [...by.entries()].sort((a,b)=>b[1].length-a[1].length);
+  const en = DB.entNotes.get(ad);
+  const stc = arr => { const o={dog:0,cel:0,des:0,cur:0,oth:0}; arr.forEach(c=>o[c.st]++); return o; };
+  return `<h1>Karşılaştır: ${esc(ad)}</h1><div class="sub">${claims.length} iddia · ${cols.length} anlatıcı · <a href="#/varlik/${enc(ad)}">ad sayfası</a> · <a href="#/grafik">grafikte</a></div>
+  <div class="toolbar">${sel}</div>
+  ${en&&en.conflicts.length?`<h2>Videolar arası çelişkiler (${en.conflicts.length})</h2><div class="panel">${en.conflicts.map(c=>`<div class="conflict" style="margin:6px 0">${inline(c.text)}</div>`).join("")}</div>`:""}
+  <h2>Kim ne demiş</h2>
+  <div class="cmp">${cols.map(([w,arr])=>`<div class="col"><h3><a href="#/varlik/${enc(w)}">${esc(w)}</a><span class="sub" style="font-size:12px;margin:0">${arr.length} iddia</span></h3>${bar(stc(arr))}
+    ${arr.sort((a,b)=>a.note.title.localeCompare(b.note.title,"tr")||a.sec-b.sec).map(c=>`<div class="ci"><span class="tsl" data-jump="${enc(c.note.title)}|${c.sec}">[${c.ts}]</span> ${inline(c.text)}
+      <div class="m"><a href="#/not/${enc(c.note.title)}">${esc(c.note.title.length>48?c.note.title.slice(0,46)+"…":c.note.title)}</a> · ${stBadge(c.st)}</div>
+      ${c.conflict?`<div class="conflict">${inline(c.conflict)}</div>`:""}</div>`).join("")}</div>`).join("") || `<div class="empty">Bu ada bağlanmış iddia yok.</div>`}</div>`;
 }
 function viewChecks(q){
   const s=low(q.get("q")||""), done=q.get("durum")||"acik", owner=q.get("not")||"";
@@ -845,6 +1044,8 @@ function renderSide(path){
     <a class="item ${on("celiskiler")}" href="#/celiskiler">Çapraz çelişkiler <span class="count">${DB.xconf.length}</span></a>
     <a class="item ${on("zaman")}" href="#/zaman">Zaman çizelgesi <span class="count">${DB.timeline.length}</span></a>
     <a class="item ${on("kontrol")}" href="#/kontrol">Kontrol listesi <span class="count">${open}</span></a>
+    <a class="item ${on("grafik")}" href="#/grafik">Bağlantı grafiği</a>
+    <a class="item ${on("karsilastir")}" href="#/karsilastir">Karşılaştır</a>
     <div class="sep"></div>
     ${ST_KEYS.map(k=>`<a class="item stitem" href="#/iddialar?st=${k}"><span><span class="st ${k}">${ST[k].label}</span></span><span class="count">${DB.claims.filter(c=>c.st===k).length}</span></a>`).join("")}
     <div class="conn">${conn}
@@ -868,6 +1069,8 @@ function render(keepScroll){
   else if (path==="celiskiler") html=viewConflicts(q);
   else if (path==="zaman") html=viewTimeline(q);
   else if (path==="kontrol") html=viewChecks(q);
+  else if (path==="grafik") html=viewGraph(q);
+  else if (path==="karsilastir") html=viewCompare(q);
   else if (path.startsWith("varlik/")) html=viewEntity(decodeURIComponent(path.slice(7)));
   else if (path.startsWith("not/")) html=viewNote(decodeURIComponent(path.slice(4)), q);
   else html=viewHome();
@@ -880,6 +1083,7 @@ function render(keepScroll){
     const title=decodeURIComponent(path.slice(4)); const n = DB.byTitle.get(title);
     if (n && $("#tr")){ if (TR.title!==title) TR.title=null; loadTranscript(n, null).then(()=>{ if(keepScroll && trScroll!=null && $("#tlines")) $("#tlines").scrollTop=trScroll; }); }
   }
+  if (path==="grafik") graphStart(q); else cancelAnimationFrame(G.raf);
   main.scrollTop = (keepScroll || path===lastPath) ? y : 0;
   lastPath = path;
 }
@@ -899,7 +1103,13 @@ document.addEventListener("click", e=>{
   const ln = e.target.closest("#tlines .ln");
   if (ln){ const i=+ln.dataset.i; const n=DB.byTitle.get(TR.title); jumpTo(TR.lines[i].sec, true, n); return; }
   const ed = e.target.closest("[data-edit]"); if (ed){ openEditor(DB.byTitle.get(decodeURIComponent(ed.dataset.edit))); return; }
+  const act = e.target.closest("[data-act]");
+  if (act){ if (act.dataset.act==="shuffle") render(true); if (act.dataset.act==="gfit") graphFit(); return; }
 });
+const TIP = document.createElement("div"); TIP.className="tip"; document.body.appendChild(TIP);
+document.addEventListener("mouseover", e=>{ const t=e.target.closest("[data-tip]"); if(!t){ TIP.classList.remove("show"); return; } TIP.textContent=t.dataset.tip; TIP.classList.add("show"); });
+document.addEventListener("mousemove", e=>{ if (!TIP.classList.contains("show")) return; const x=Math.min(e.clientX+14, innerWidth-360), y=e.clientY+16; TIP.style.left=x+"px"; TIP.style.top=y+"px"; });
+document.addEventListener("keydown", e=>{ if (e.key==="/" && !/input|textarea|select/i.test(e.target.tagName)){ const s=document.querySelector("input.search"); if(s){ e.preventDefault(); s.focus(); } } });
 document.addEventListener("change", e=>{
   const sel = e.target.closest("select[data-claim]");
   if (sel){ const c = DB.claims[+sel.dataset.claim]; sel.className="st "+sel.value; setStatus(c, sel.value); return; }

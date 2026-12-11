@@ -71,6 +71,12 @@ def main():
     out = os.path.join(ROOT, "notlar.enc")
     with open(out, "w", encoding="utf-8") as f:
         json.dump(pkg, f)
+    # Cloudflare Pages / herhangi bir statik sunucu için yalnız gerekli dosyalar: _site/
+    import shutil
+    site = os.path.join(ROOT, "_site"); os.makedirs(site, exist_ok=True)
+    for name in ("Notlar.html", "index.html", "notlar.enc"):
+        shutil.copyfile(os.path.join(ROOT, name), os.path.join(site, name))
+    open(os.path.join(site, "_headers"), "w", encoding="utf-8").write("/*\n  X-Robots-Tag: noindex\n  Cache-Control: no-cache\n")
     n_tr = sum(1 for k in files if k.startswith("90-Dokumler/"))
     print(f"notlar.enc yazildi: {len(files) - n_tr} not + {n_tr} transkript, {len(payload)//1024} KB -> sifreli {os.path.getsize(out)//1024} KB")
 

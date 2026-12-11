@@ -5,7 +5,7 @@ set "URL=http://127.0.0.1:8765/Notlar.html?yerel=1"
 set "PY=python"
 python --version >nul 2>nul || set "PY=py -3"
 %PY% --version >nul 2>nul || goto dosya
-start "Notlar sunucusu (kapatma)" /min %PY% -m http.server 8765 --bind 127.0.0.1 --directory "%~dp0"
+start "Notlar sunucusu (kapatma)" /min %PY% -m http.server 8765 --bind 127.0.0.1
 timeout /t 1 /nobreak >nul
 goto ac
 :dosya

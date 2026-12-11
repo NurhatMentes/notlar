@@ -3,11 +3,12 @@ import os, sys, io
 if hasattr(sys.stdout, "buffer"): sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 tr = os.path.join(ROOT, "90-Dokumler"); nt = os.path.join(ROOT, "10-Kaynaklar")
+atla = set(open(os.path.join(ROOT,"_arac","atla.txt"),encoding="utf-8").read().split("\n")) if os.path.exists(os.path.join(ROOT,"_arac","atla.txt")) else set()
 bekleyen = []
 for f in sorted(os.listdir(tr)):
     if f.endswith(" - transkript.md"):
         t = f[:-len(" - transkript.md")]
-        if not os.path.exists(os.path.join(nt, t + ".md")):
+        if t not in atla and not os.path.exists(os.path.join(nt, t + ".md")):
             bekleyen.append(t)
 out = os.path.join(ROOT, "_arac", "BEKLEYEN.md")
 if not bekleyen:

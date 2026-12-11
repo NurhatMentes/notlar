@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>İBY Araştırma Notları</title>
+<style>
+:root{
+  --bg:#f6f5f1; --panel:#fff; --ink:#1d1f24; --muted:#6b6f78; --line:#e4e2dc; --soft:#efede7;
+  --accent:#3b5bdb; --accent-soft:#e8edff;
+  --s-dog:#b7791f; --s-dog-bg:#fdf3e1;
+  --s-cel:#c2410c; --s-cel-bg:#fdebe3;
+  --s-des:#2f855a; --s-des-bg:#e3f4ea;
+  --s-cur:#b91c1c; --s-cur-bg:#fbe4e4;
+  --s-oth:#6b6f78; --s-oth-bg:#efede7;
+  --radius:10px;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#16171b; --panel:#1f2026; --ink:#e7e7ea; --muted:#9a9ca5; --line:#2e3038; --soft:#272930;
+    --accent:#8ea2ff; --accent-soft:#262c45;
+    --s-dog:#e3b25a; --s-dog-bg:#3a2f1b; --s-cel:#f08a5d; --s-cel-bg:#3d241a;
+    --s-des:#6fcf97; --s-des-bg:#1c3326; --s-cur:#f07171; --s-cur-bg:#3d1d1d; --s-oth-bg:#2a2c33; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+button,select,input,textarea{font:inherit;color:inherit}
+a{color:var(--accent);text-decoration:none;cursor:pointer}
+a:hover{text-decoration:underline}
+code{font-family:Consolas,monospace;font-size:13px;background:var(--soft);padding:0 4px;border-radius:4px}
+
+.app{display:grid;grid-template-columns:236px 1fr;height:100vh}
+nav.side{background:var(--panel);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:3px;overflow:auto}
+.brand{font-weight:700;font-size:17px;margin:0 6px 14px}
+.brand small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+nav.side a.item{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:8px;color:var(--ink)}
+nav.side a.item:hover{background:var(--soft);text-decoration:none}
+nav.side a.item.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav.side .count{font-size:12px;color:var(--muted)}
+nav.side .sep{height:1px;background:var(--line);margin:10px 4px}
+nav.side .conn{margin-top:auto;font-size:12px;color:var(--muted);padding:6px}
+nav.side .conn button{margin-top:6px;width:100%}
+.menu-btn{display:none}
+
+main{overflow:auto;padding:26px 34px 60px}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:24px;margin:0 0 6px;line-height:1.3}
+h2{font-size:17px;margin:28px 0 10px}
+h3{font-size:15px;margin:18px 0 6px}
+.sub{color:var(--muted);margin-bottom:18px}
+
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.small{padding:3px 9px;font-size:13px}
+input.search,select.f,input.txt{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 11px}
+input.search{min-width:260px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:8px}
+.card:hover{border-color:var(--accent)}
+.card .t{font-weight:600;line-height:1.35}
+.meta{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px}
+.bar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--soft)}
+.bar span{display:block;height:100%}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:8px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;color:inherit;text-decoration:none!important}
+.stat:hover{border-color:var(--accent)}
+.stat .n{font-size:26px;font-weight:700}
+.stat .l{font-size:13px;color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hrow{display:grid;grid-template-columns:150px 1fr 48px;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.hrow .hb{height:10px;border-radius:5px;background:var(--accent)}
+
+.chip{display:inline-block;padding:1px 9px;border-radius:999px;background:var(--soft);font-size:13px;margin:2px 3px 2px 0;color:var(--ink);cursor:pointer;border:1px solid transparent}
+.chip:hover{border-color:var(--accent);text-decoration:none}
+.chip.tag{background:var(--accent-soft);color:var(--accent)}
+.chip.on{background:var(--accent);color:#fff}
+.chip.has{border-color:var(--accent)}
+.st{display:inline-block;padding:1px 8px;border-radius:6px;font-size:12px;font-weight:600;white-space:nowrap}
+.st.dog{color:var(--s-dog);background:var(--s-dog-bg)} .st.cel{color:var(--s-cel);background:var(--s-cel-bg)}
+.st.des{color:var(--s-des);background:var(--s-des-bg)} .st.cur{color:var(--s-cur);background:var(--s-cur-bg)}
+.st.oth{color:var(--s-oth);background:var(--s-oth-bg)}
+select.st{border:none;cursor:pointer;appearance:none;-webkit-appearance:none;padding-right:8px}
+
+.claims{display:flex;flex-direction:column}
+.claim{display:grid;grid-template-columns:76px 1fr auto;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);align-items:start}
+.claim:last-child{border-bottom:none}
+.claim .ts,.tsl{font-family:Consolas,monospace;font-size:13px;color:var(--accent);cursor:pointer;padding-top:2px}
+.claim .ts:hover,.tsl:hover{text-decoration:underline}
+.claim .who{font-size:13px;color:var(--muted);margin-top:3px}
+.claim .src{font-size:13px;margin-bottom:3px}
+.claim .note{font-size:12px;color:var(--muted);margin-top:2px}
+.conflict{font-size:13px;margin-top:5px;padding:5px 9px;border-left:3px solid var(--s-cel);background:var(--s-cel-bg);border-radius:0 6px 6px 0}
+.conflict b{color:var(--s-cel)}
+
+.note-layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:22px;align-items:start}
+.note-layout.notr{grid-template-columns:minmax(0,1fr)}
+.fm{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:14px;margin:14px 0 4px}
+.fm .k{color:var(--muted)}
+.md ul{padding-left:20px;margin:6px 0}
+.md li{margin:4px 0}
+.md p{margin:6px 0}
+.checks{list-style:none;padding:0;margin:6px 0}
+.checks li{display:flex;gap:10px;align-items:flex-start;padding:5px 4px;border-bottom:1px solid var(--line)}
+.checks li:last-child{border-bottom:none}
+.checks input{margin-top:5px;width:16px;height:16px;cursor:pointer}
+.checks li.done{color:var(--muted);text-decoration:line-through}
+.checks .from{font-size:12px;color:var(--muted);display:block;text-decoration:none}
+
+.tr{position:sticky;top:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;max-height:calc(100vh - 52px);overflow:hidden}
+.tr header{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
+.tr header b{flex:1}
+.tr video{width:100%;max-height:230px;background:#000;display:block}
+.tr .yt{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+.tr .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.tr .tsearch{margin:10px 14px 4px}
+.tr .lines{overflow:auto;padding:4px 14px 16px;font-size:14px}
+.tr .ln{padding:5px 6px;border-radius:6px;cursor:pointer;display:grid;grid-template-columns:64px 1fr;gap:6px}
+.tr .ln:hover{background:var(--soft)}
+.tr .ln.hl{background:var(--accent-soft)}
+.tr .ln .t{font-family:Consolas,monospace;font-size:12px;color:var(--muted);padding-top:2px}
+mark{background:#ffe98a;color:#000;border-radius:2px}
+
+.ent-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.ent-cols ul{list-style:none;padding:0;margin:0;max-height:70vh;overflow:auto}
+.ent-cols li{display:flex;justify-content:space-between;padding:4px 6px;border-radius:6px;gap:8px}
+.ent-cols li:hover{background:var(--soft)}
+.ent-cols li span{color:var(--muted);font-size:13px;white-space:nowrap}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:6px;vertical-align:middle}
+
+.tl{position:relative;padding-left:26px;border-left:2px solid var(--line);margin:10px 0 0 10px}
+.tl .era{margin:26px 0 8px -26px;padding-left:26px;font-weight:700;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.tl .ev{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px;margin:8px 0}
+.tl .ev::before{content:"";position:absolute;left:-33px;top:16px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--bg)}
+.tl .ev.cel::before{background:var(--s-cel)} .tl .ev.cur::before{background:var(--s-cur)} .tl .ev.des::before{background:var(--s-des)} .tl .ev.dog::before{background:var(--s-dog)}
+.tl .yr{font-weight:700;font-size:15px}
+.tl .acc{font-size:13px;color:var(--muted);margin-top:4px}
+.tl .acc b{color:var(--s-des)}
+.tl .src{font-size:13px;margin-top:3px}
+
+.welcome{max-width:640px;margin:8vh auto;text-align:center}
+.welcome p{color:var(--muted)}
+.welcome .btn{margin:6px}
+.login{max-width:380px;margin:12vh auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 28px}
+.login h1{font-size:20px;margin-bottom:4px}
+.login label{display:block;font-size:13px;color:var(--muted);margin:14px 0 4px}
+.login input.txt{width:100%}
+.login .err{color:var(--s-cur);font-size:13px;margin-top:10px;min-height:18px}
+.login .rem{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:13px;color:var(--muted)}
+.empty{color:var(--muted);padding:20px 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:10}
+.modal .box{background:var(--panel);border-radius:12px;width:min(1000px,94vw);height:88vh;display:flex;flex-direction:column;padding:14px}
+.modal textarea{flex:1;width:100%;margin:10px 0;font-family:Consolas,monospace;font-size:13px;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;resize:none}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:8px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:20}
+.toast.show{opacity:.95}
+@media (max-width:1100px){.note-layout{grid-template-columns:1fr}.tr{position:static;max-height:70vh}}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  nav.side{flex-direction:row;flex-wrap:wrap;gap:4px;padding:10px;border-right:none;border-bottom:1px solid var(--line)}
+  nav.side .brand{width:100%;margin-bottom:6px}
+  nav.side .sep,nav.side .conn,nav.side .stitem{display:none}
+  nav.side a.item{padding:5px 9px;font-size:14px}
+  main{padding:16px}.grid2,.ent-cols{grid-template-columns:1fr}input.search{min-width:0;width:100%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side" id="side"></nav>
+  <main><div class="wrap" id="view"></div></main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ================== Sabitler ================== */
+const ST = {
+  dog:{label:"doğrulanmadı", color:"var(--s-dog)"},
+  cel:{label:"çelişkili",    color:"var(--s-cel)"},
+  des:{label:"destekli",     color:"var(--s-des)"},
+  cur:{label:"çürütüldü",    color:"var(--s-cur)"},
+};
+const ST_KEYS = ["dog","cel","des","cur"];
+function stKey(s){
+  s = (s||"").toLocaleLowerCase("tr").trim();
+  if (s.startsWith("doğrulanmad")) return "dog";
+  if (s.startsWith("çelişkili")) return "cel";
+  if (s.startsWith("destekli")) return "des";
+  if (s.startsWith("çürütüldü")) return "cur";
+  return "oth";
+}
+const KONU = {"konu/ufo":"UFO","konu/antik-uygarlik":"Antik uygarlık","konu/boyut-kapisi":"Boyut kapısı",
+  "konu/ezoterik":"Ezoterik","konu/mitoloji":"Mitoloji","konu/gizli-tarih":"Gizli tarih"};
+const DIR_NOTES="10-Kaynaklar", DIR_ENT="20-Kavramlar", DIR_ANALIZ="30-Analiz", DIR_TR="90-Dokumler";
+const ENT_TYPE = {kisi:"Kişi", yer:"Yer", kavram:"Kavram"};
+
+/* ================== Yardımcılar ================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const enc = s => encodeURIComponent(s);
+const low = s => (s||"").toLocaleLowerCase("tr");
+const secOf = ts => { const [h,m,s] = ts.split(":").map(Number); return h*3600+m*60+s; };
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2400); }
+const unlink = s => (s||"").replace(/\[\[([^\]|]+)(\|[^\]]*)?\]\]/g, "$1");
+const unesc = t => t.replace(/&amp;/g,"&").replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&lt;/g,"<").replace(/&gt;/g,">");
+function linkify(html){ // html escape edilmiş olmalı
+  return html.replace(/\[\[([^\]|]+?)(?:\|([^\]]+))?\]\]/g, (m, target, alias) => {
+    const t = unesc(target); const label = alias || target;
+    if (DB.byTitle.has(t)) return `<a href="#/not/${enc(t)}">${label}</a>`;
+    if (t.endsWith(" - transkript")) { const base=t.slice(0,-13); if (DB.byTitle.has(base)) return `<a href="#/not/${enc(base)}">${label}</a>`; }
+    return `<a href="#/varlik/${enc(t)}">${label}</a>`;
+  });
+}
+// [[Video]] [hh:mm:ss] → dakikayı tıklanabilir yap
+function tsLinks(html){
+  return html.replace(/(<a href="#\/not\/([^"]+)">[^<]*<\/a>)\s*\[(\d{2}:\d{2}:\d{2})\]/g, (m,a,t,ts)=>`${a} <span class="tsl" data-jump="${t}|${secOf(ts)}">[${ts}]</span>`);
+}
+const inline = s => tsLinks(linkify(esc(s))).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>");
+function mdBlock(text){
+  const out=[]; let inList=false;
+  for (const raw of text.split("\n")){
+    const l = raw.trimEnd();
+    if (/^\s*- /.test(l)){ if(!inList){out.push("<ul>");inList=true;} out.push("<li>"+inline(l.replace(/^\s*- (\[[ xX]\] )?/,""))+"</li>"); }
+    else { if(inList){out.push("</ul>");inList=false;} if(l.trim()) out.push("<p>"+inline(l)+"</p>"); }
+  }
+  if(inList) out.push("</ul>");
+  return out.join("");
+}
+const b64d = s => Uint8Array.from(atob(s), c=>c.charCodeAt(0));
+const b64e = u8 => btoa(String.fromCharCode(...u8));
+
+/* ================== IndexedDB (klasör bağlantısını hatırlamak için) ================== */
+const idb = {
+  db:null,
+  open(){ return this.db || (this.db = new Promise((res,rej)=>{ const r=indexedDB.open("iby-notlar",1); r.onupgradeneeded=()=>r.result.createObjectStore("kv"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); })); },
+  async get(k){ try{ const d=await this.open(); return new Promise(r=>{ const q=d.transaction("kv").objectStore("kv").get(k); q.onsuccess=()=>r(q.result); q.onerror=()=>r(null); }); }catch(e){ return null; } },
+  async set(k,v){ try{ const d=await this.open(); return new Promise(r=>{ const t=d.transaction("kv","readwrite"); t.objectStore("kv").put(v,k); t.oncomplete=()=>r(); }); }catch(e){} },
+};
+
+/* ================== Depolama ==================
+   mode: "fs"  = klasör bağlı (okuma+yazma, Edge/Chrome)
+         "ro"  = klasör yüklendi (yalnız okuma)
+         "web" = çevrim içi şifreli paket (yalnız okuma)
+   files: Map("10-Kaynaklar/x.md" -> metin) — transkriptler ayrı, gerektiğinde okunur */
+const store = {
+  mode:null, root:null, roFiles:null, video:null, files:new Map(), webTr:new Map(), built:null,
+  async dir(name, create){ return this.root.getDirectoryHandle(name, {create:!!create}); },
+  async loadFiles(){
+    this.files = new Map();
+    if (this.mode==="fs"){
+      for (const d of [DIR_NOTES, DIR_ENT, DIR_ANALIZ]){
+        let dh; try{ dh = await this.dir(d); }catch(e){ continue; }
+        for await (const [name,h] of dh.entries()) if (h.kind==="file" && name.endsWith(".md")) this.files.set(d+"/"+name, await (await h.getFile()).text());
+      }
+    } else if (this.mode==="ro"){
+      for (const [p,f] of this.roFiles){ const m=p.match(/(?:^|\/)((?:10-Kaynaklar|20-Kavramlar|30-Analiz)\/[^/]+\.md)$/); if(m) this.files.set(m[1], await f.text()); }
+    }
+    // web: files decrypt sırasında dolduruldu
+  },
+  async readFile(rel){
+    if (this.mode==="fs"){ const [d,name]=rel.split("/"); const dh=await this.dir(d); return (await (await dh.getFileHandle(name)).getFile()).text(); }
+    if (this.files.has(rel)) return this.files.get(rel);
+    throw new Error("Dosya bulunamadı: "+rel);
+  },
+  async writeFile(rel, text){
+    if (this.mode!=="fs") throw new Error("Bu sürümde değişiklik kaydedilemez. Düzenlemek için bilgisayarındaki Notlar.html'i Edge/Chrome ile aç ve klasörü bağla.");
+    const [d,name]=rel.split("/"); const dh=await this.dir(d); const h=await dh.getFileHandle(name);
+    const w=await h.createWritable(); await w.write(text); await w.close();
+    this.files.set(rel, text);
+  },
+  async readTranscript(base){
+    const name = base + ".md";
+    try{
+      if (this.mode==="web") return this.webTr.get(name) || null;
+      if (this.mode==="fs"){ const dh=await this.dir(DIR_TR); return (await (await dh.getFileHandle(name)).getFile()).text(); }
+      for (const [p,f] of this.roFiles) if (p.endsWith(DIR_TR+"/"+name)) return f.text();
+    }catch(e){}
+    return null;
+  },
+  async videoFile(dosya){
+    if (!this.video || !dosya) return null;
+    let parts = dosya.split("/").filter(Boolean);
+    if (parts[0] === this.video.name) parts = parts.slice(1);
+    try{ let h = this.video; for (let i=0;i<parts.length-1;i++) h = await h.getDirectoryHandle(parts[i]);
+      return await (await h.getFileHandle(parts[parts.length-1])).getFile(); }catch(e){ return null; }
+  },
+};
+
+/* ================== Çevrim içi sürüm: şifreli paket ==================
+   notlar.enc: {v, kdf:"PBKDF2-SHA256", iter, salt, iv, ct, gz, built}
+   Anahtar = PBKDF2(kullanıcı adı + "\0" + parola, salt, iter) → AES-256-GCM.
+   Yanlış parola = GCM doğrulaması başarısız → hiçbir şey açılmaz. Parola hiçbir yere gönderilmez. */
+const WEB = {pkg:null, keyStoreName:"iby_notlar_anahtar"};
+async function tryWeb(){
+  if (!/^https?:$/.test(location.protocol)) return false;
+  let r; try{ r = await fetch("notlar.enc", {cache:"no-cache"}); }catch(e){ return false; }
+  if (!r.ok) return false;
+  WEB.pkg = await r.json(); store.mode="web";
+  const cached = sessionStorage.getItem(WEB.keyStoreName) || localStorage.getItem(WEB.keyStoreName);
+  if (cached){ try{ const key = await crypto.subtle.importKey("raw", b64d(cached), "AES-GCM", true, ["decrypt"]); await openPackage(key); return true; }catch(e){ forgetKey(); } }
+  render(); return true;
+}
+function forgetKey(){ sessionStorage.removeItem(WEB.keyStoreName); localStorage.removeItem(WEB.keyStoreName); }
+async function deriveKey(user, pass){
+  const p=WEB.pkg; const mat = new TextEncoder().encode(user.trim()+"\u0000"+pass);
+  const base = await crypto.subtle.importKey("raw", mat, "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2", hash:"SHA-256", salt:b64d(p.salt), iterations:p.iter}, base, {name:"AES-GCM", length:256}, true, ["decrypt"]);
+}
+async function openPackage(key){
+  const p=WEB.pkg;
+  const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64d(p.iv)}, key, b64d(p.ct)); // yanlış anahtar → hata
+  let bytes = new Uint8Array(plain);
+  if (p.gz){ const ds = new DecompressionStream("gzip"); const s = new Blob([bytes]).stream().pipeThrough(ds); bytes = new Uint8Array(await new Response(s).arrayBuffer()); }
+  const data = JSON.parse(new TextDecoder().decode(bytes));
+  store.files = new Map(Object.entries(data.files||{}).filter(([k])=>!k.startsWith(DIR_TR+"/")));
+  store.webTr = new Map(Object.entries(data.files||{}).filter(([k])=>k.startsWith(DIR_TR+"/")).map(([k,v])=>[k.slice(DIR_TR.length+1),v]));
+  store.built = data.built || p.built || null;
+  WEB.key = key;
+  await loadAll(false);
+}
+async function doLogin(ev){
+  ev.preventDefault();
+  const u=$("#lu").value, pw=$("#lp").value, rem=$("#lr").checked, err=$("#lerr"), btn=$("#lbtn");
+  if (!u || !pw){ err.textContent="Kullanıcı adı ve parola gerekli."; return; }
+  btn.disabled=true; err.textContent="Anahtar türetiliyor…";
+  try{
+    const key = await deriveKey(u, pw);
+    await openPackage(key);
+    const raw = b64e(new Uint8Array(await crypto.subtle.exportKey("raw", key)));
+    (rem ? localStorage : sessionStorage).setItem(WEB.keyStoreName, raw);
+  }catch(e){
+    btn.disabled=false; err.textContent = (e.name==="OperationError" || /decrypt/i.test(e.message)) ? "Kullanıcı adı veya parola yanlış." : "Açılamadı: "+e.message;
+  }
+}
+function logout(){ forgetKey(); location.reload(); }
+function viewLogin(){
+  return `<form class="login" onsubmit="doLogin(event)">
+    <h1>İBY Araştırma Notları</h1><div class="sub" style="font-size:13px">Bu sayfa şifrelidir. İçerik yalnız doğru kullanıcı adı ve parolayla tarayıcında çözülür; parola hiçbir sunucuya gönderilmez.</div>
+    <label for="lu">Kullanıcı adı</label><input class="txt" id="lu" autocomplete="username" autocapitalize="none" spellcheck="false">
+    <label for="lp">Parola</label><input class="txt" id="lp" type="password" autocomplete="current-password">
+    <div class="rem"><input type="checkbox" id="lr"><label for="lr" style="margin:0">Bu cihazda açık kalsın</label></div>
+    <div class="err" id="lerr"></div>
+    <button class="btn primary" id="lbtn" style="width:100%;margin-top:6px">Aç</button>
+  </form>`;
+}
+
+/* ================== Klasör bağlama (yerel sürüm) ================== */
+async function verify(handle, write){
+  const opts = {mode: write ? "readwrite" : "read"};
+  if (await handle.queryPermission(opts) === "granted") return true;
+  return (await handle.requestPermission(opts)) === "granted";
+}
+async function pickRoot(){
+  try{
+    const h = await window.showDirectoryPicker({id:"arastirma", mode:"readwrite"});
+    try { await h.getDirectoryHandle(DIR_NOTES); }
+    catch(e){ alert("Bu klasörde '10-Kaynaklar' yok. Lütfen F:\\Nurhat\\Arastirma klasörünü seç."); return; }
+    store.mode="fs"; store.root=h; await idb.set("root", h); await loadAll();
+  }catch(e){ if (e.name!=="AbortError") alert(e.message); }
+}
+async function reconnect(){
+  const h = await idb.get("root"); if (!h) return pickRoot();
+  if (await verify(h, true)){ store.mode="fs"; store.root=h; await loadAll(); }
+}
+async function pickVideo(){
+  try{
+    const h = await window.showDirectoryPicker({id:"iby-video", mode:"read"});
+    store.video=h; await idb.set("video", h); toast("Video klasörü bağlandı: "+h.name); render(true);
+  }catch(e){ if (e.name!=="AbortError") alert(e.message); }
+}
+function pickReadOnly(){
+  const inp=document.createElement("input"); inp.type="file"; inp.webkitdirectory=true; inp.multiple=true;
+  inp.onchange=async()=>{ store.mode="ro"; store.roFiles=new Map([...inp.files].map(f=>[f.webkitRelativePath,f])); await loadAll(); };
+  inp.click();
+}
+
+/* ================== Ayrıştırma ================== */
+function parseList(v){
+  v=v.trim(); if(!v.startsWith("[")) return [v.replace(/^"|"$/g,"")];
+  const inner=v.slice(1,-1).trim(); if(!inner) return [];
+  const out=[]; const re=/\s*(?:"((?:[^"\\]|\\.)*)"|([^,]+))/g; let m;
+  while((m=re.exec(inner))) { const s=(m[1]??m[2]).trim(); if(s) out.push(s); }
+  return out;
+}
+function parseFront(text){
+  text = text.replace(/\r\n/g,"\n");
+  const fm={}; let body=text;
+  const m = text.match(/^---\n([\s\S]*?)\n---\n?/);
+  if (m){ body=text.slice(m[0].length); for (const l of m[1].split("\n")){ const k=l.match(/^([\w_]+):\s*(.*)$/); if(k) fm[k[1]]=k[2].replace(/\s+#.*$/,""); } }
+  const sections=[]; let cur=null; const startLine = text.slice(0, text.length-body.length).split("\n").length-1;
+  const lines=text.split("\n");
+  for (let i=startLine;i<lines.length;i++){
+    const l=lines[i]; const h=l.match(/^## (.+)$/);
+    if (h){ cur={title:h[1].trim(), lines:[], start:i}; sections.push(cur); continue; }
+    if (cur) cur.lines.push(l);
+  }
+  return {text, fm, sections, lines};
+}
+function parseChecks(sec, rel, owner){
+  const out=[]; if(!sec) return out;
+  sec.lines.forEach((l,k)=>{ const m=l.match(/^- \[([ xX])\] (.*)$/); if(m) out.push({rel, owner, line:l, idx:sec.start+1+k, done:m[1]!==" ", text:m[2]}); });
+  return out;
+}
+function parseClaim(line, idx){
+  const m = line.match(/^- \[(\d{2}:\d{2}:\d{2})\]\s*(.*)$/); if(!m) return null;
+  const parts = m[2].split(/\s+—\s+(?=(?:söyleyen|durum|ilgili):)/);
+  const c = {ts:m[1], sec:secOf(m[1]), text:parts[0], who:"", stRaw:"", rel:"", line, idx};
+  for (const p of parts.slice(1)){
+    if (/^söyleyen:/.test(p)) c.who=p.replace(/^söyleyen:\s*/,"");
+    else if (/^durum:/.test(p)) c.stRaw=p.replace(/^durum:\s*/,"").replace(/\s*—\s*$/,"");
+    else if (/^ilgili:/.test(p)) c.rel=p.replace(/^ilgili:\s*/,"");
+  }
+  c.st = stKey(c.stRaw);
+  const pm = c.stRaw.match(/^[^(]*\((.*)\)\s*$/); c.stNote = pm ? pm[1] : "";
+  c.conflict = "";
+  const cm = c.stNote.match(/^\s*çelişki:\s*([\s\S]*)$/i);
+  if (cm){ c.conflict = cm[1].trim(); c.stNote = ""; }
+  else if (c.st==="cel" && c.stNote){ c.conflict = c.stNote; c.stNote = ""; }
+  const rm = c.rel.match(/^(.*?)(\s*\(.*\))?$/); if (rm && rm[2]) { c.stNote = (c.stNote? c.stNote+" · " : "") + rm[2].trim().replace(/^\(|\)$/g,""); c.rel = rm[1]; }
+  return c;
+}
+function parseNote(rel, text){
+  const {text:raw, fm, sections} = parseFront(text);
+  const n = {rel, file:rel.split("/").pop(), raw, fm, sections, claims:[], kind:"video"};
+  const g = k => (fm[k]||"").replace(/^"|"$/g,"");
+  n.title = g("title") || n.file.replace(/\.md$/,"");
+  n.kanal = g("kanal"); n.sure = parseFloat(fm.sure_dk)||0; n.dosya = g("dosya"); n.youtube = g("youtube");
+  n.ytId = (n.youtube.match(/[?&]v=([\w-]{6,})/)||n.youtube.match(/youtu\.be\/([\w-]{6,})/)||[])[1]||"";
+  n.tags = parseList(fm.tags||"[]");
+  const L = k => parseList(fm[k]||"[]").map(unlink);
+  n.anlatici=L("anlatici"); n.yerler=L("yerler"); n.kavramlar=L("kavramlar"); n.kisiler=L("kisiler");
+  n.transkript = unlink(g("transkript")) || (n.title+" - transkript");
+  const sec = sections.find(s=>s.title==="İddialar");
+  if (sec) sec.lines.forEach((l,k)=>{ const c=parseClaim(l, sec.start+1+k); if(c){ c.note=n; n.claims.push(c);} });
+  n.checks = parseChecks(sections.find(s=>s.title==="Kontrol edilecekler"), rel, n);
+  n.konu = n.tags.filter(t=>KONU[t]);
+  n.stCount = {dog:0,cel:0,des:0,cur:0,oth:0}; n.claims.forEach(c=>n.stCount[c.st]++);
+  return n;
+}
+function parseEntityNote(rel, text){
+  const {text:raw, fm, sections} = parseFront(text);
+  const e = {rel, file:rel.split("/").pop(), raw, fm, sections, kind:"entity"};
+  e.title = (fm.title||"").replace(/^"|"$/g,"") || e.file.replace(/\.md$/,"");
+  e.type = ENT_TYPE[(fm.type||"").trim()] || "Kavram";
+  const cs = sections.find(s=>/^Videolar arası çelişkiler/.test(s.title));
+  e.conflicts = cs ? cs.lines.filter(l=>/^- /.test(l) && !/çelişki saptanmadı/i.test(l)).map(l=>({ent:e, text:l.replace(/^- /,"")})) : [];
+  e.checks = parseChecks(sections.find(s=>s.title==="Kontrol edilecekler"), rel, e);
+  return e;
+}
+function parseTimeline(text){
+  const out=[];
+  for (const l of text.replace(/\r\n/g,"\n").split("\n")){
+    if (!/^- yıl:/.test(l)) continue;
+    const f={}; l.replace(/^- /,"").split(" | ").forEach(p=>{ const m=p.match(/^([^:]+):\s*(.*)$/); if(m) f[m[1].trim()]=m[2].trim(); });
+    const yr = parseInt(String(f["yıl"]||"").replace(/[^\d-]/g,""),10); if (isNaN(yr)) continue;
+    const src = f["kaynak"]||""; const vm = src.match(/\[\[([^\]]+)\]\]/); const tm = src.match(/\[(\d{2}:\d{2}:\d{2})\]/);
+    out.push({year:yr, event:f["olay"]||"", video:vm?vm[1]:"", ts:tm?tm[1]:"", who:f["söyleyen"]||"", accepted:f["kabul gören"]||"", st:stKey(f["durum"]||""), stRaw:f["durum"]||"", raw:l});
+  }
+  return out.sort((a,b)=>a.year-b.year);
+}
+
+/* ================== Veri ================== */
+const DB = {notes:[], byTitle:new Map(), claims:[], ents:new Map(), entNotes:new Map(), timeline:[], checks:[], xconf:[]};
+function buildIndex(){
+  DB.byTitle = new Map(DB.notes.map(n=>[n.title,n]));
+  DB.claims = DB.notes.flatMap(n=>n.claims); DB.claims.forEach((c,i)=>c.gid=i);
+  const ents = new Map();
+  const add = (name, type, note) => {
+    name=name.trim(); if(!name || DB.byTitle.has(name) || name.endsWith(" - transkript")) return;
+    let e=ents.get(name); if(!e){ e={name, types:{}, notes:new Set()}; ents.set(name,e); }
+    e.types[type]=(e.types[type]||0)+1; e.notes.add(note);
+  };
+  for (const n of DB.notes){
+    n.yerler.forEach(x=>add(x,"Yer",n)); n.kavramlar.forEach(x=>add(x,"Kavram",n));
+    n.kisiler.forEach(x=>add(x,"Kişi",n)); n.anlatici.forEach(x=>add(x,"Kişi",n));
+    for (const c of n.claims) for (const m of (c.who+" "+c.rel+" "+c.text).matchAll(/\[\[([^\]|]+)/g)) add(m[1],"Diğer",n);
+  }
+  for (const [name,en] of DB.entNotes) if (!ents.has(name)) ents.set(name,{name, types:{[en.type]:1}, notes:new Set()});
+  for (const e of ents.values()){
+    const en = DB.entNotes.get(e.name);
+    const t = Object.entries(e.types).filter(([k])=>k!=="Diğer").sort((a,b)=>b[1]-a[1]);
+    e.type = en ? en.type : (t.length ? t[0][0] : "Kavram");
+    e.note = en || null;
+  }
+  DB.ents = ents;
+  DB.checks = [...DB.notes.flatMap(n=>n.checks), ...[...DB.entNotes.values()].flatMap(e=>e.checks)];
+  DB.checks.forEach((c,i)=>c.gid=i);
+  DB.xconf = [...DB.entNotes.values()].flatMap(e=>e.conflicts);
+}
+async function loadAll(doRender=true){
+  if (store.mode!=="web") await store.loadFiles();
+  DB.notes=[]; DB.entNotes=new Map(); DB.timeline=[];
+  for (const [rel,text] of store.files){
+    if (rel.startsWith(DIR_NOTES+"/")) DB.notes.push(parseNote(rel,text));
+    else if (rel.startsWith(DIR_ENT+"/")){ const e=parseEntityNote(rel,text); DB.entNotes.set(e.title,e); }
+    else if (rel.startsWith(DIR_ANALIZ+"/") && /Zaman/.test(rel)) DB.timeline = parseTimeline(text);
+  }
+  DB.notes.sort((a,b)=>a.title.localeCompare(b.title,"tr"));
+  buildIndex(); render();
+}
+async function reloadFile(rel){
+  const text = await store.readFile(rel);
+  if (rel.startsWith(DIR_NOTES+"/")){ const i=DB.notes.findIndex(n=>n.rel===rel); const fresh=parseNote(rel,text); if(i>=0) DB.notes[i]=fresh; else DB.notes.push(fresh); }
+  else if (rel.startsWith(DIR_ENT+"/")){ const e=parseEntityNote(rel,text); DB.entNotes.set(e.title,e); }
+  buildIndex();
+}
+
+/* ================== Dosyaya yazan işlemler ================== */
+async function editLine(rel, idx, oldLine, fn){
+  const text = (await store.readFile(rel)).replace(/\r\n/g,"\n");
+  const lines = text.split("\n");
+  let i = lines[idx]===oldLine ? idx : lines.indexOf(oldLine);
+  if (i<0) throw new Error("Satır bulunamadı; not dışarıda değişmiş olabilir. 'Yeniden oku' deyip tekrar dene.");
+  lines[i] = fn(lines[i]);
+  await store.writeFile(rel, lines.join("\n"));
+  await reloadFile(rel);
+}
+async function setStatus(claim, newKey){
+  const label = ST[newKey].label;
+  try{
+    await editLine(claim.note.rel, claim.idx, claim.line, l =>
+      /—\s*durum:\s*/.test(l) ? l.replace(/(—\s*durum:\s*)(doğrulanmadı|çelişkili|destekli|çürütüldü|[^—(]*?)(?=\s*(\(|—|$))/, `$1${label}`) : l+` — durum: ${label}`);
+    toast(`Kaydedildi: ${label}`); render(true);
+  }catch(e){ alert(e.message); render(true); }
+}
+async function toggleCheck(ch, done){
+  try{
+    await editLine(ch.rel, ch.idx, ch.line, l => l.replace(/^- \[[ xX]\] /, done ? "- [x] " : "- [ ] "));
+    toast(done ? "İşaretlendi" : "İşaret kaldırıldı"); render(true);
+  }catch(e){ alert(e.message); render(true); }
+}
+
+/* ================== Parçalar ================== */
+const canEdit = () => store.mode==="fs";
+function stBadge(k){ return `<span class="st ${k}">${k==="oth"?"diğer":ST[k].label}</span>`; }
+function stSelect(c){
+  if (!canEdit()) return stBadge(c.st);
+  const opts = ST_KEYS.map(k=>`<option value="${k}" ${k===c.st?"selected":""}>${ST[k].label}</option>`).join("");
+  return `<select class="st ${c.st}" data-claim="${c.gid}" title="Durumu değiştir (dosyaya kaydedilir)">${opts}</select>`;
+}
+function bar(cnt){
+  const tot = ST_KEYS.reduce((s,k)=>s+cnt[k],0)+cnt.oth || 1;
+  return `<div class="bar">${ST_KEYS.map(k=>`<span style="width:${cnt[k]/tot*100}%;background:${ST[k].color}"></span>`).join("")}</div>`;
+}
+function claimRow(c, showSrc){
+  return `<div class="claim">
+    <div class="ts" data-jump="${enc(c.note.title)}|${c.sec}">${c.ts}</div>
+    <div>
+      ${showSrc?`<div class="src"><a href="#/not/${enc(c.note.title)}">${esc(c.note.title)}</a></div>`:""}
+      <div>${inline(c.text)}</div>
+      <div class="who">${c.who?"söyleyen: "+inline(c.who):""}${c.rel?" · ilgili: "+inline(c.rel):""}</div>
+      ${c.conflict?`<div class="conflict"><b>Çelişki:</b> ${inline(c.conflict)}</div>`:""}
+      ${c.stNote?`<div class="note">${inline(c.stNote)}</div>`:""}
+    </div>
+    <div>${stSelect(c)}</div>
+  </div>`;
+}
+function checkList(items, showFrom){
+  if (!items.length) return `<div class="empty">Madde yok.</div>`;
+  return `<ul class="checks">${items.map(ch=>`<li class="${ch.done?"done":""}">
+    <input type="checkbox" data-check="${ch.gid}" ${ch.done?"checked":""} ${canEdit()?"":"disabled"} title="${canEdit()?"İşaretle (dosyaya kaydedilir)":"Yalnız okuma"}">
+    <div>${inline(ch.text)}${showFrom?`<a class="from" href="${ch.owner.kind==="video"?"#/not/":"#/varlik/"}${enc(ch.owner.title)}">${esc(ch.owner.title)}</a>`:""}</div></li>`).join("")}</ul>`;
+}
+function card(n){
+  return `<div class="card" data-go="#/not/${enc(n.title)}">
+    <div class="t">${esc(n.title)}</div>
+    <div class="meta"><span>${esc(n.kanal||"bilinmiyor")}</span><span>${Math.round(n.sure)} dk</span><span>${n.claims.length} iddia</span>${n.ytId?`<span>▶ YouTube</span>`:""}</div>
+    ${bar(n.stCount)}
+    <div>${n.konu.map(t=>`<span class="chip tag">${KONU[t]}</span>`).join("")}</div>
+  </div>`;
+}
+const yearLabel = y => y<0 ? `M.Ö. ${Math.abs(y).toLocaleString("tr")}` : (y<1000 ? `M.S. ${y}` : String(y));
+function eraOf(y){
+  if (y<=-1000000) return "Milyonlarca yıl önce"; if (y<=-100000) return "Yüz binlerce yıl önce";
+  if (y<=-13000) return "Buzul Çağı ve öncesi"; if (y<=-9000) return "Genç Dryas / Göbeklitepe dönemi (M.Ö. 13.000–9.000)";
+  if (y<=-3000) return "Neolitik ve ilk şehirler (M.Ö. 9.000–3.000)"; if (y<0) return "Antik çağ (M.Ö. 3.000–0)";
+  if (y<1500) return "M.S. 1–1500"; if (y<1900) return "1500–1900"; if (y<2000) return "20. yüzyıl"; return "2000 ve sonrası";
+}
+
+/* ================== Görünümler ================== */
+function viewWelcome(){
+  const fsOK = "showDirectoryPicker" in window;
+  return `<div class="welcome">
+    <h1>İBY Araştırma Notları</h1>
+    <p>Notlar bilgisayarında, <b>F:\\Nurhat\\Arastirma</b> klasöründe duruyor. Bu sayfa o klasörü okur; yaptığın değişiklikleri aynı .md dosyalarına kaydeder (Obsidian ile uyumlu).</p>
+    ${fsOK ? `<button class="btn primary" onclick="pickRoot()">Arastirma klasörünü seç</button><span id="recon"></span>` :
+      `<p><b>Bu tarayıcı klasöre yazmayı desteklemiyor.</b> Düzenleme için sayfayı Microsoft Edge veya Google Chrome ile aç.</p>`}
+    <div><button class="btn" onclick="pickReadOnly()">Yalnız okumak için klasör yükle</button></div>
+    <p style="font-size:13px;margin-top:22px">Klasör seçme penceresinde <b>F:\\Nurhat\\Arastirma</b> klasörüne gir ve “Klasörü seç”e bas; tarayıcı düzenleme izni sorunca “Dosyaları düzenle”ye izin ver.</p>
+  </div>`;
+}
+function viewHome(){
+  const tot = {dog:0,cel:0,des:0,cur:0,oth:0}; DB.claims.forEach(c=>tot[c.st]++);
+  const minutes = DB.notes.reduce((s,n)=>s+n.sure,0);
+  const kanal = {}; DB.notes.forEach(n=>kanal[n.kanal||"bilinmiyor"]=(kanal[n.kanal||"bilinmiyor"]||0)+1);
+  const konu = {}; DB.notes.forEach(n=>n.konu.forEach(k=>konu[k]=(konu[k]||0)+1));
+  const top = [...DB.ents.values()].sort((a,b)=>b.notes.size-a.notes.size).slice(0,24);
+  const hist = (obj, label, link) => { const max=Math.max(...Object.values(obj),1);
+    return Object.entries(obj).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="hrow"><a href="${link(k)}">${esc(label(k))}</a><div class="hb" style="width:${v/max*100}%"></div><span>${v}</span></div>`).join(""); };
+  const open = DB.checks.filter(c=>!c.done).length;
+  return `<h1>Genel bakış</h1><div class="sub">${DB.notes.length} video notu · ${Math.round(minutes/60)} saat kayıt · ${DB.claims.length} iddia · ${DB.entNotes.size} kavram notu</div>
+  <div class="stats">
+    ${ST_KEYS.map(k=>`<a class="stat" href="#/iddialar?st=${k}"><div class="n" style="color:${ST[k].color}">${tot[k]}</div><div class="l">${ST[k].label}</div></a>`).join("")}
+    <a class="stat" href="#/celiskiler"><div class="n">${DB.xconf.length}</div><div class="l">videolar arası çelişki</div></a>
+    <a class="stat" href="#/zaman"><div class="n">${DB.timeline.length}</div><div class="l">tarihli iddia</div></a>
+    <a class="stat" href="#/kontrol"><div class="n">${open}</div><div class="l">açık kontrol maddesi</div></a>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="panel"><b>Kanallar</b>${hist(kanal, k=>k, k=>"#/videolar?kanal="+enc(k))}</div>
+    <div class="panel"><b>Konular</b>${hist(konu, k=>KONU[k], k=>"#/videolar?konu="+enc(k))}</div>
+  </div>
+  <h2>En çok geçen adlar <span class="sub" style="font-weight:400;font-size:13px">(çerçeveli olanların kendi notu var)</span></h2>
+  <div class="panel">${top.map(e=>`<a class="chip ${e.note?"has":""}" href="#/varlik/${enc(e.name)}">${esc(e.name)} · ${e.notes.size}</a>`).join("")}</div>
+  <h2>En çok çürütülen veya çelişkili iddia içeren videolar</h2>
+  <div class="cards">${[...DB.notes].sort((a,b)=>(b.stCount.cur+b.stCount.cel)-(a.stCount.cur+a.stCount.cel)).slice(0,6).map(card).join("")}</div>`;
+}
+function viewVideos(q){
+  const kanallar = [...new Set(DB.notes.map(n=>n.kanal||"bilinmiyor"))].sort((a,b)=>a.localeCompare(b,"tr"));
+  const s = low(q.get("q")||""), k=q.get("kanal")||"", t=q.get("konu")||"", sort=q.get("sort")||"ad";
+  let list = DB.notes.filter(n => (!k || (n.kanal||"bilinmiyor")===k) && (!t || n.tags.includes(t)) && (!s || low(n.title+" "+n.raw).includes(s)));
+  const sorters = {ad:(a,b)=>a.title.localeCompare(b.title,"tr"), sure:(a,b)=>b.sure-a.sure, iddia:(a,b)=>b.claims.length-a.claims.length};
+  list.sort(sorters[sort]||sorters.ad);
+  return `<h1>Videolar</h1><div class="sub">${list.length} / ${DB.notes.length} not</div>
+  <div class="toolbar">
+    <input class="search" data-q="q" placeholder="Başlıkta veya notta ara…" value="${esc(q.get("q")||"")}">
+    <select class="f" data-q="kanal"><option value="">Tüm kanallar</option>${kanallar.map(x=>`<option ${x===k?"selected":""}>${esc(x)}</option>`).join("")}</select>
+    <select class="f" data-q="konu"><option value="">Tüm konular</option>${Object.entries(KONU).map(([v,l])=>`<option value="${v}" ${v===t?"selected":""}>${l}</option>`).join("")}</select>
+    <select class="f" data-q="sort"><option value="ad" ${sort==="ad"?"selected":""}>Ada göre</option><option value="sure" ${sort==="sure"?"selected":""}>Süreye göre</option><option value="iddia" ${sort==="iddia"?"selected":""}>İddia sayısına göre</option></select>
+  </div>
+  <div class="cards">${list.map(card).join("") || `<div class="empty">Sonuç yok.</div>`}</div>`;
+}
+function viewClaims(q){
+  const s=low(q.get("q")||""), st=(q.get("st")||"").split(",").filter(Boolean), v=q.get("video")||"", who=q.get("who")||"", lim=+(q.get("n")||200);
+  const whoOf = c => unlink(c.who).replace(/\s*\(.*\)$/,"").trim()||"—";
+  const whos = {}; DB.claims.forEach(c=>{ const w=whoOf(c); whos[w]=(whos[w]||0)+1; });
+  let list = DB.claims.filter(c => (!st.length || st.includes(c.st)) && (!v || c.note.title===v) && (!who || whoOf(c)===who) && (!s || low(c.line+" "+c.note.title).includes(s)));
+  const toggle = k => { const set=new Set(st); set.has(k)?set.delete(k):set.add(k); return [...set].join(","); };
+  return `<h1>Tüm iddialar</h1><div class="sub">${list.length} / ${DB.claims.length} iddia ${canEdit()?"· durum kutusundan değiştirdiğin değer doğrudan nota kaydedilir":""}</div>
+  <div class="toolbar">
+    <input class="search" data-q="q" placeholder="İddialarda ara…" value="${esc(q.get("q")||"")}">
+    ${ST_KEYS.map(k=>`<a class="chip ${st.includes(k)?"on":""}" href="${qhref("iddialar",q,{st:toggle(k),n:""})}">${ST[k].label}</a>`).join("")}
+  </div>
+  <div class="toolbar">
+    <select class="f" data-q="video" style="max-width:420px"><option value="">Tüm videolar</option>${DB.notes.map(n=>`<option value="${esc(n.title)}" ${n.title===v?"selected":""}>${esc(n.title)}</option>`).join("")}</select>
+    <select class="f" data-q="who"><option value="">Herkes (söyleyen)</option>${Object.entries(whos).sort((a,b)=>b[1]-a[1]).map(([w,c])=>`<option value="${esc(w)}" ${w===who?"selected":""}>${esc(w)} (${c})</option>`).join("")}</select>
+  </div>
+  <div class="panel claims">${list.slice(0,lim).map(c=>claimRow(c,true)).join("") || `<div class="empty">Sonuç yok.</div>`}</div>
+  ${list.length>lim?`<p><a class="btn" href="${qhref("iddialar",q,{n:lim+300})}">Daha fazla göster (${list.length-lim} kaldı)</a></p>`:""}`;
+}
+function viewEntities(q){
+  const s = low(q.get("q")||""), onlyNote = q.get("notlu")==="1";
+  const cols = {"Kişi":[], "Yer":[], "Kavram":[]};
+  for (const e of DB.ents.values()) if ((!s || low(e.name).includes(s)) && (!onlyNote || e.note)) (cols[e.type]||cols["Kavram"]).push(e);
+  const li = arr => arr.sort((a,b)=>b.notes.size-a.notes.size || a.name.localeCompare(b.name,"tr")).map(e=>`<li><a href="#/varlik/${enc(e.name)}">${e.note?'<span class="dot" title="Kendi notu var"></span>':""}${esc(e.name)}</a><span>${e.notes.size} video${e.note&&e.note.conflicts.length?` · ${e.note.conflicts.length} çelişki`:""}</span></li>`).join("");
+  return `<h1>Kişiler, yerler, kavramlar</h1><div class="sub">${DB.ents.size} ad · ${DB.entNotes.size} tanesinin kendi notu var (mavi nokta)</div>
+  <div class="toolbar"><input class="search" data-q="q" placeholder="Ad ara…" value="${esc(q.get("q")||"")}">
+    <a class="chip ${onlyNote?"on":""}" href="${qhref("varliklar",q,{notlu:onlyNote?"":"1"})}">Yalnız notu olanlar</a></div>
+  <div class="ent-cols">${Object.entries(cols).map(([k,a])=>`<div class="panel"><b>${k==="Kişi"?"Kişiler":k==="Yer"?"Yerler":"Kavramlar"} (${a.length})</b><ul>${li(a)}</ul></div>`).join("")}</div>`;
+}
+function viewEntity(name){
+  const e = DB.ents.get(name); const en = DB.entNotes.get(name);
+  const needle = "[["+name+"]]";
+  const claims = DB.claims.filter(c => c.line.includes(needle));
+  const notes = e ? [...e.notes] : DB.notes.filter(n=>n.raw.includes(needle));
+  let noteHtml = "";
+  if (en){
+    noteHtml = en.sections.map(s=>{
+      if (s.title==="Kontrol edilecekler") return `<h2>Kontrol edilecekler</h2>${checkList(en.checks,false)}`;
+      if (/^Videolar arası çelişkiler/.test(s.title)) return `<h2>${esc(s.title)}</h2>${en.conflicts.length?en.conflicts.map(c=>`<div class="conflict" style="margin:6px 0">${inline(c.text)}</div>`).join(""):`<div class="empty">Belirgin bir çelişki saptanmadı.</div>`}`;
+      return `<h2>${esc(s.title)}</h2><div class="md">${mdBlock(s.lines.join("\n"))}</div>`;
+    }).join("");
+  }
+  return `<div class="sub"><a href="#/varliklar">← Tüm adlar</a></div>
+  <h1>${esc(name)}</h1><div class="sub">${e?e.type:""} · ${notes.length} videoda · ${claims.length} iddiada bağlantılı${en?"":" · bu ad için henüz ayrı not yazılmadı"}</div>
+  ${en?`<div class="panel">${noteHtml}</div>`:""}
+  <h2>Geçtiği videolar</h2><div class="cards">${notes.map(card).join("")||`<div class="empty">Yok.</div>`}</div>
+  <h2>İlgili iddialar (${claims.length})</h2><div class="panel claims">${claims.map(c=>claimRow(c,true)).join("")||`<div class="empty">Bu ada bağlanmış iddia yok.</div>`}</div>`;
+}
+function viewConflicts(q){
+  const s=low(q.get("q")||""), ent=q.get("ad")||"";
+  const list = DB.xconf.filter(c=>(!ent||c.ent.title===ent)&&(!s||low(c.text+" "+c.ent.title).includes(s)));
+  const ents=[...new Set(DB.xconf.map(c=>c.ent.title))].sort((a,b)=>a.localeCompare(b,"tr"));
+  // satır içi çelişkiler (aynı videoda) sayısı
+  const inVideo = DB.claims.filter(c=>c.st==="cel").length;
+  let cur=""; const rows=list.map(c=>{ const h = c.ent.title!==cur ? `<h3><a href="#/varlik/${enc(c.ent.title)}">${esc(c.ent.title)}</a></h3>` : ""; cur=c.ent.title; return h+`<div class="conflict" style="margin:6px 0">${inline(c.text)}</div>`; }).join("");
+  return `<h1>Videolar arası çelişkiler</h1><div class="sub">${list.length} / ${DB.xconf.length} çelişki, kavram notlarından derlendi · tek video içindeki ${inVideo} çelişkili iddia için <a href="#/iddialar?st=cel">İddialar</a> sayfasına bak</div>
+  <div class="toolbar"><input class="search" data-q="q" placeholder="Çelişkilerde ara…" value="${esc(q.get("q")||"")}">
+    <select class="f" data-q="ad"><option value="">Tüm adlar</option>${ents.map(x=>`<option ${x===ent?"selected":""}>${esc(x)}</option>`).join("")}</select></div>
+  <div class="panel">${rows||`<div class="empty">${DB.xconf.length?"Sonuç yok.":"Henüz kavram notu yok; 20-Kavramlar klasörü boş."}</div>`}</div>`;
+}
+function viewTimeline(q){
+  const s=low(q.get("q")||""), st=(q.get("st")||"").split(",").filter(Boolean), acc=q.get("kabul")==="1";
+  const list = DB.timeline.filter(t=>(!st.length||st.includes(t.st))&&(!acc||(t.accepted&&t.accepted!=="—"))&&(!s||low(t.raw).includes(s)));
+  const toggle = k => { const set=new Set(st); set.has(k)?set.delete(k):set.add(k); return [...set].join(","); };
+  let era=""; const items=list.map(t=>{ const e=eraOf(t.year); const h = e!==era ? `<div class="era">${e}</div>` : ""; era=e;
+    return h+`<div class="ev ${t.st}"><div class="yr">${yearLabel(t.year)} <span class="st ${t.st}" style="margin-left:6px">${esc(t.stRaw.replace(/\s*\(.*$/,""))}</span></div>
+      <div>${inline(t.event)}</div>
+      ${t.accepted&&t.accepted!=="—"?`<div class="acc"><b>Kabul gören:</b> ${inline(t.accepted)}</div>`:""}
+      <div class="src">${t.video?`<a href="#/not/${enc(t.video)}">${esc(t.video)}</a>`:""} ${t.ts&&t.video?`<span class="tsl" data-jump="${enc(t.video)}|${secOf(t.ts)}">[${t.ts}]</span>`:""} ${t.who?`· ${inline(t.who)}`:""}</div></div>`; }).join("");
+  return `<h1>Zaman çizelgesi</h1><div class="sub">${list.length} / ${DB.timeline.length} tarihli iddia · videoların verdiği tarih ile kabul gören tarih yan yana</div>
+  <div class="toolbar"><input class="search" data-q="q" placeholder="Olay, video, kişi ara…" value="${esc(q.get("q")||"")}">
+    ${ST_KEYS.map(k=>`<a class="chip ${st.includes(k)?"on":""}" href="${qhref("zaman",q,{st:toggle(k)})}">${ST[k].label}</a>`).join("")}
+    <a class="chip ${acc?"on":""}" href="${qhref("zaman",q,{kabul:acc?"":"1"})}">Yalnız kabul gören tarihi olanlar</a></div>
+  ${items?`<div class="tl">${items}</div>`:`<div class="empty">${DB.timeline.length?"Sonuç yok.":"Zaman çizelgesi dosyası yok (30-Analiz/Zaman çizelgesi.md)."}</div>`}`;
+}
+function viewChecks(q){
+  const s=low(q.get("q")||""), done=q.get("durum")||"acik", owner=q.get("not")||"";
+  let list = DB.checks.filter(c=>(done==="hepsi"||(done==="acik"?!c.done:c.done))&&(!owner||c.owner.title===owner)&&(!s||low(c.text+" "+c.owner.title).includes(s)));
+  const owners=[...new Set(DB.checks.map(c=>c.owner.title))].sort((a,b)=>a.localeCompare(b,"tr"));
+  const groups=new Map(); list.forEach(c=>{ if(!groups.has(c.owner.title)) groups.set(c.owner.title,[]); groups.get(c.owner.title).push(c); });
+  const openN=DB.checks.filter(c=>!c.done).length;
+  return `<h1>Kontrol listesi</h1><div class="sub">${openN} açık · ${DB.checks.length-openN} tamamlanmış ${canEdit()?"· kutuyu işaretleyince not dosyasına kaydedilir (Obsidian'da da görünür)":""}</div>
+  <div class="toolbar"><input class="search" data-q="q" placeholder="Maddelerde ara…" value="${esc(q.get("q")||"")}">
+    <select class="f" data-q="durum"><option value="acik" ${done==="acik"?"selected":""}>Açık olanlar</option><option value="bitti" ${done==="bitti"?"selected":""}>Tamamlananlar</option><option value="hepsi" ${done==="hepsi"?"selected":""}>Hepsi</option></select>
+    <select class="f" data-q="not" style="max-width:420px"><option value="">Tüm notlar</option>${owners.map(x=>`<option ${x===owner?"selected":""}>${esc(x)}</option>`).join("")}</select></div>
+  ${[...groups].map(([t,items])=>`<h3><a href="${items[0].owner.kind==="video"?"#/not/":"#/varlik/"}${enc(t)}">${esc(t)}</a> <span class="sub" style="font-size:13px">(${items.length})</span></h3><div class="panel" style="padding:6px 14px">${checkList(items,false)}</div>`).join("")||`<div class="empty">Madde yok.</div>`}`;
+}
+
+let TR = {title:null, lines:[], hl:-1, url:null};
+function viewNote(title, q){
+  const n = DB.byTitle.get(title); if(!n) return `<div class="empty">Not bulunamadı.</div>`;
+  const ents = (arr) => arr.map(x=>`<a class="chip ${DB.entNotes.has(x)?"has":""}" href="#/varlik/${enc(x)}">${esc(x)}</a>`).join("") || `<span class="sub">—</span>`;
+  const sec = n.sections.map(s=>{
+    if (s.title==="İddialar") return `<h2>İddialar <span class="sub" style="font-weight:400">(${n.claims.length})</span></h2>${bar(n.stCount)}<div class="claims" style="margin-top:6px">${n.claims.map(c=>claimRow(c,false)).join("")}</div>`;
+    if (s.title==="Kontrol edilecekler") return `<h2>Kontrol edilecekler <span class="sub" style="font-weight:400">(${n.checks.filter(c=>!c.done).length} açık)</span></h2>${checkList(n.checks,false)}`;
+    return `<h2>${esc(s.title)}</h2><div class="md">${mdBlock(s.lines.join("\n"))}</div>`;
+  }).join("");
+  const trAvail = store.mode!=="web" || store.webTr.size>0;
+  const hasSide = trAvail || n.ytId;
+  const showTr = hasSide && q.get("tr")!=="0";
+  return `<div class="sub"><a href="#/videolar">← Videolar</a></div>
+  <div class="note-layout ${showTr?"":"notr"}">
+    <div>
+      <h1>${esc(n.title)}</h1>
+      <div class="toolbar" style="margin:8px 0 0">
+        ${canEdit()?`<button class="btn small" data-edit="${enc(n.title)}">Notu düzenle</button>`:""}
+        ${hasSide?`<a class="btn small" href="${qhref("not/"+enc(n.title), q, {tr: showTr?"0":""})}">${showTr?"Video/transkripti gizle":"Video/transkripti göster"}</a>`:""}
+        ${n.youtube?`<a class="btn small" href="${esc(n.youtube)}" target="_blank" rel="noopener">YouTube'da aç ↗</a>`:""}
+      </div>
+      <div class="fm">
+        <div class="k">Kanal</div><div>${esc(n.kanal||"bilinmiyor")}</div>
+        <div class="k">Anlatıcı</div><div>${ents(n.anlatici)}</div>
+        <div class="k">Süre</div><div>${n.sure} dk</div>
+        <div class="k">Dosya</div><div style="font-size:13px;word-break:break-all">${esc(n.dosya)}</div>
+        <div class="k">Etiketler</div><div>${n.tags.map(t=>`<a class="chip tag" href="#/videolar?konu=${enc(t)}">${esc(KONU[t]||t)}</a>`).join("")}</div>
+        <div class="k">Yerler</div><div>${ents(n.yerler)}</div>
+        <div class="k">Kavramlar</div><div>${ents(n.kavramlar)}</div>
+        <div class="k">Kişiler</div><div>${ents(n.kisiler)}</div>
+      </div>
+      ${sec}
+    </div>
+    ${showTr?`<aside class="tr" id="tr">
+      <header><b>Video / Transkript</b>${canEdit()?`<button class="btn small" onclick="pickVideo()" title="F:\\Nurhat\\nurhat pc yedek\\iby klasörünü seç">${store.video?"Video klasörü ✓":"Yerel videoyu bağla"}</button>`:""}</header>
+      <div id="vidbox"></div>
+      ${trAvail?`<input class="search tsearch" id="tsearch" placeholder="Transkriptte ara…"><div class="lines" id="tlines"><div class="empty">Yükleniyor…</div></div>`:`<div class="empty" style="padding:10px 14px;font-size:13px">Transkript çevrim içi sürümde yer almıyor; dakikaya tıklayınca YouTube videosu o andan oynar.</div>`}
+    </aside>`:""}
+  </div>`;
+}
+function ytEmbed(id, sec){ return `<div class="yt"><iframe id="yt" src="https://www.youtube-nocookie.com/embed/${id}?start=${sec|0}${sec?"&autoplay=1":""}&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`; }
+async function loadTranscript(n, seekSec){
+  const box = $("#tlines");
+  if (box && TR.title !== n.title){
+    const text = await store.readTranscript(n.transkript);
+    TR = {title:n.title, lines:[], hl:-1, url:TR.url};
+    if (text) for (const l of text.split(/\r?\n/)){ const m=l.match(/^\[(\d{2}:\d{2}:\d{2})\]\s*(.*)$/); if(m) TR.lines.push({ts:m[1], sec:secOf(m[1]), text:m[2]}); }
+  }
+  if (box){ if (!TR.lines.length) box.innerHTML = `<div class="empty">Transkript bulunamadı (${DIR_TR}/${esc(n.transkript)}.md).</div>`; else drawTranscript(); }
+  const vb = $("#vidbox");
+  if (vb && vb.dataset.for!==n.title){
+    vb.dataset.for = n.title; let f=null;
+    if (store.video) f = await store.videoFile(n.dosya);
+    if (f){ if (TR.url) URL.revokeObjectURL(TR.url); TR.url = URL.createObjectURL(f);
+      vb.innerHTML = `<video id="vid" controls preload="metadata" src="${TR.url}"></video>`;
+      $("#vid").addEventListener("timeupdate", e => followVideo(e.target.currentTime));
+    } else if (n.ytId) vb.innerHTML = ytEmbed(n.ytId, 0);
+    else if (store.video) vb.innerHTML = `<div class="empty" style="padding:8px 14px;font-size:13px">Video bu klasörde bulunamadı: ${esc(n.dosya)}</div>`;
+  }
+  if (seekSec!=null) jumpTo(seekSec, true, n);
+}
+function drawTranscript(){
+  const box=$("#tlines"); if(!box) return;
+  const s = low($("#tsearch")?.value||"");
+  const re = s ? new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi") : null;
+  box.innerHTML = TR.lines.map((l,i)=> (!s || low(l.text).includes(s)) ?
+    `<div class="ln ${i===TR.hl?"hl":""}" data-i="${i}"><span class="t">${l.ts}</span><span>${re?esc(l.text).replace(re,m=>`<mark>${m}</mark>`):esc(l.text)}</span></div>` : "").join("")
+    || `<div class="empty">Eşleşme yok.</div>`;
+}
+function lineAt(sec){ let i=0; for (let k=0;k<TR.lines.length;k++){ if (TR.lines[k].sec<=sec) i=k; else break; } return i; }
+function jumpTo(sec, playVideo, n){
+  if (TR.lines.length){
+    const i = lineAt(sec); TR.hl=i;
+    if ($("#tsearch")?.value){ $("#tsearch").value=""; drawTranscript(); }
+    document.querySelectorAll("#tlines .ln.hl").forEach(e=>e.classList.remove("hl"));
+    const el = document.querySelector(`#tlines .ln[data-i="${i}"]`);
+    if (el){ el.classList.add("hl"); el.scrollIntoView({block:"center", behavior:"smooth"}); }
+  }
+  if (!playVideo) return;
+  const v=$("#vid"); if (v){ v.currentTime=sec; v.play().catch(()=>{}); return; }
+  const vb=$("#vidbox"); if (vb && n && n.ytId){ vb.innerHTML = ytEmbed(n.ytId, sec); vb.scrollIntoView({block:"nearest"}); }
+}
+function followVideo(t){
+  const i=lineAt(t); if (i===TR.hl) return; TR.hl=i;
+  document.querySelectorAll("#tlines .ln.hl").forEach(e=>e.classList.remove("hl"));
+  const el=document.querySelector(`#tlines .ln[data-i="${i}"]`); if(el){ el.classList.add("hl"); el.scrollIntoView({block:"nearest"}); }
+}
+function openEditor(n){
+  const m=document.createElement("div"); m.className="modal";
+  m.innerHTML=`<div class="box"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1">${esc(n.file)}</b>
+    <button class="btn" data-x>Vazgeç</button><button class="btn primary" data-s>Kaydet</button></div>
+    <textarea spellcheck="false"></textarea>
+    <div class="sub" style="margin:0;font-size:12px">Şablonu koru: iddia satırı "- [ss:dd:sn] İddia — söyleyen: … — durum: … — ilgili: …" biçiminde olmalı.</div></div>`;
+  document.body.appendChild(m);
+  const ta=m.querySelector("textarea");
+  store.readFile(n.rel).then(t=>ta.value=t);
+  m.querySelector("[data-x]").onclick=()=>m.remove();
+  m.querySelector("[data-s]").onclick=async()=>{
+    try{ await store.writeFile(n.rel, ta.value); await reloadFile(n.rel); m.remove(); toast("Not kaydedildi"); render(true); }
+    catch(e){ alert(e.message); }
+  };
+}
+
+/* ================== Yönlendirme ================== */
+function parseHash(){ const h = location.hash.slice(2) || ""; const [path, qs] = h.split("?"); return {path, q:new URLSearchParams(qs||"")}; }
+function qhref(path, q, patch){
+  const p=new URLSearchParams(q); for (const [k,v] of Object.entries(patch)) (v===""||v==null)?p.delete(k):p.set(k,v);
+  const s=p.toString(); return "#/"+path+(s?"?"+s:"");
+}
+function renderSide(path){
+  const on = p => path===p || path.startsWith(p+"/") ? "on" : "";
+  const open = DB.checks.filter(c=>!c.done).length;
+  const conn = store.mode==="fs" ? "Bağlı: <b>"+esc(store.root.name)+"</b> (düzenlenebilir)" : store.mode==="web" ? "Çevrim içi sürüm (yalnız okuma)"+(store.built?"<br>Paket: "+esc(String(store.built).slice(0,16).replace("T"," ")):"") : "Yalnız okuma modu";
+  $("#side").innerHTML = `<div class="brand">İBY Notları<small>Araştırma kasası</small></div>
+    <a class="item ${path===""?"on":""}" href="#/">Genel bakış</a>
+    <a class="item ${on("videolar")||on("not")}" href="#/videolar">Videolar <span class="count">${DB.notes.length}</span></a>
+    <a class="item ${on("iddialar")}" href="#/iddialar">İddialar <span class="count">${DB.claims.length}</span></a>
+    <a class="item ${on("varliklar")||on("varlik")}" href="#/varliklar">Kişi, yer, kavram <span class="count">${DB.ents.size}</span></a>
+    <a class="item ${on("celiskiler")}" href="#/celiskiler">Çapraz çelişkiler <span class="count">${DB.xconf.length}</span></a>
+    <a class="item ${on("zaman")}" href="#/zaman">Zaman çizelgesi <span class="count">${DB.timeline.length}</span></a>
+    <a class="item ${on("kontrol")}" href="#/kontrol">Kontrol listesi <span class="count">${open}</span></a>
+    <div class="sep"></div>
+    ${ST_KEYS.map(k=>`<a class="item stitem" href="#/iddialar?st=${k}"><span><span class="st ${k}">${ST[k].label}</span></span><span class="count">${DB.claims.filter(c=>c.st===k).length}</span></a>`).join("")}
+    <div class="conn">${conn}
+      ${store.mode==="web"?`<button class="btn small" onclick="logout()">Çıkış yap</button>`:`<button class="btn small" onclick="loadAll().then(()=>toast('Notlar yeniden okundu'))">Yeniden oku</button>`}</div>`;
+}
+let lastPath = null;
+function render(keepScroll){
+  const view=$("#view");
+  if (store.mode==="web" && !WEB.key){ $("#side").innerHTML=""; view.innerHTML=viewLogin(); setTimeout(()=>$("#lu")?.focus(),50); return; }
+  if (!store.mode){ $("#side").innerHTML=""; view.innerHTML=viewWelcome(); initRecon(); return; }
+  const {path, q} = parseHash();
+  renderSide(path);
+  const main=view.parentElement; const y=main.scrollTop;
+  const trScroll = $("#tlines")?.scrollTop;
+  const prevVid = $("#vidbox")?.dataset.for;
+  let html;
+  if (path==="" ) html=viewHome();
+  else if (path==="videolar") html=viewVideos(q);
+  else if (path==="iddialar") html=viewClaims(q);
+  else if (path==="varliklar") html=viewEntities(q);
+  else if (path==="celiskiler") html=viewConflicts(q);
+  else if (path==="zaman") html=viewTimeline(q);
+  else if (path==="kontrol") html=viewChecks(q);
+  else if (path.startsWith("varlik/")) html=viewEntity(decodeURIComponent(path.slice(7)));
+  else if (path.startsWith("not/")) html=viewNote(decodeURIComponent(path.slice(4)), q);
+  else html=viewHome();
+  if (path.startsWith("not/") && keepScroll && $("#vidbox")){ // video kutusunu koru (oynatma kesilmesin)
+    const old=$("#vidbox"); const tmp=document.createElement("div"); tmp.innerHTML=html;
+    const nb=tmp.querySelector("#vidbox"); if (nb && prevVid===decodeURIComponent(path.slice(4))) nb.replaceWith(old);
+    view.replaceChildren(...tmp.childNodes);
+  } else view.innerHTML = html;
+  if (path.startsWith("not/")){
+    const title=decodeURIComponent(path.slice(4)); const n = DB.byTitle.get(title);
+    if (n && $("#tr")){ if (TR.title!==title) TR.title=null; loadTranscript(n, null).then(()=>{ if(keepScroll && trScroll!=null && $("#tlines")) $("#tlines").scrollTop=trScroll; }); }
+  }
+  main.scrollTop = (keepScroll || path===lastPath) ? y : 0;
+  lastPath = path;
+}
+async function initRecon(){
+  const h = await idb.get("root"); const el=$("#recon");
+  if (h && el) el.innerHTML = `<button class="btn" onclick="reconnect()">Son klasörle devam et (${esc(h.name)})</button>`;
+}
+
+/* ================== Olaylar ================== */
+document.addEventListener("click", e=>{
+  const go = e.target.closest("[data-go]"); if (go && !e.target.closest("a")){ location.hash = go.dataset.go; return; }
+  const j = e.target.closest("[data-jump]");
+  if (j){ const [t, s] = j.dataset.jump.split("|"); const title=decodeURIComponent(t); const sec=+s; const n=DB.byTitle.get(title); if(!n) return;
+    if (location.hash.split("?")[0] !== "#/not/"+t){ location.hash = "#/not/"+t; setTimeout(()=>loadTranscript(n, sec), 80); }
+    else loadTranscript(n, sec);
+    return; }
+  const ln = e.target.closest("#tlines .ln");
+  if (ln){ const i=+ln.dataset.i; const n=DB.byTitle.get(TR.title); jumpTo(TR.lines[i].sec, true, n); return; }
+  const ed = e.target.closest("[data-edit]"); if (ed){ openEditor(DB.byTitle.get(decodeURIComponent(ed.dataset.edit))); return; }
+});
+document.addEventListener("change", e=>{
+  const sel = e.target.closest("select[data-claim]");
+  if (sel){ const c = DB.claims[+sel.dataset.claim]; sel.className="st "+sel.value; setStatus(c, sel.value); return; }
+  const cb = e.target.closest("input[data-check]");
+  if (cb){ toggleCheck(DB.checks[+cb.dataset.check], cb.checked); return; }
+  const f = e.target.closest("[data-q]");
+  if (f && f.tagName==="SELECT"){ const {path,q}=parseHash(); location.hash = qhref(path, q, {[f.dataset.q]: f.value, n:""}); }
+});
+let typeT;
+document.addEventListener("input", e=>{
+  if (e.target.id==="tsearch"){ drawTranscript(); return; }
+  const f = e.target.closest("input[data-q]"); if(!f) return;
+  clearTimeout(typeT); typeT=setTimeout(()=>{ const {path,q}=parseHash(); history.replaceState(null,"",qhref(path,q,{[f.dataset.q]:f.value,n:""})); render(true);
+    const el=document.querySelector(`input[data-q="${f.dataset.q}"]`); if(el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length);} }, 220);
+});
+window.addEventListener("hashchange", ()=>render());
+
+(async()=>{
+  if (await tryWeb()) return;
+  const v = await idb.get("video"); if (v) store.video = v;
+  render();
+  const h = await idb.get("root");
+  if (h && await h.queryPermission({mode:"readwrite"})==="granted"){ store.mode="fs"; store.root=h; await loadAll(); }
+  if (store.video && await store.video.queryPermission({mode:"read"})!=="granted"){
+    const orig = store.video; store.video = null;
+    window.pickVideo = async () => { if (await verify(orig,false)){ store.video=orig; render(true); } else { try{ const h2=await window.showDirectoryPicker({id:"iby-video"}); store.video=h2; await idb.set("video",h2); render(true);}catch(e){} } };
+  }
+})();
+</script>
+</body>
+</html>

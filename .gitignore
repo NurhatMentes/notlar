@@ -1,0 +1,13 @@
+# Notların kendisi yayınlanmaz; siteye yalnız şifreli paket (notlar.enc) gider.
+/10-Kaynaklar/
+/20-Kavramlar/
+/30-Analiz/
+/90-Dokumler/
+/*.md
+!/README.md
+# Obsidian kişisel ayarları ve geçici dosyalar
+/.obsidian/
+.trash/
+__pycache__/
+/_arac/venv/
+/_arac/BEKLEYEN.md

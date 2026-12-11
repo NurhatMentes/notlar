@@ -159,6 +159,26 @@ mark{background:#ffe98a;color:#000;border-radius:2px}
 .modal textarea{flex:1;width:100%;margin:10px 0;font-family:Consolas,monospace;font-size:13px;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;resize:none}
 .toast{position:fixed;bottom:18px;right:18px;background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:8px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:20}
 .toast.show{opacity:.95}
+/* ana sayfa */
+.hero{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;justify-content:space-between;padding:22px 24px;border-radius:14px;margin-bottom:18px;
+  background:linear-gradient(135deg,var(--accent-soft),var(--panel) 60%);border:1px solid var(--line)}
+.hero h1{font-size:28px;margin:0}
+.hero .sub{margin:4px 0 0}
+.hero form{display:flex;gap:8px;flex:1;min-width:260px;max-width:460px}
+.hero input.search{flex:1;min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.tile{display:block;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:10px 12px;color:inherit;text-decoration:none!important}
+.tile:hover{border-color:var(--accent)}
+.tile .n{font-size:22px;font-weight:700;line-height:1.2}
+.tile .l{font-size:12px;color:var(--muted)}
+.strip{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:6px 0 2px}
+.strip span{display:block}
+.recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.recent .card{position:relative}
+.date{font-size:12px;color:var(--muted)}
+.date.new{color:var(--s-des);font-weight:600}
+.home2{display:grid;grid-template-columns:3fr 2fr;gap:14px;align-items:start}
+@media (max-width:900px){.home2{grid-template-columns:1fr}}
 /* grafik */
 .gwrap{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;height:min(72vh,720px)}
 .gwrap canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
@@ -283,17 +303,20 @@ const idb = {
          "web" = çevrim içi şifreli paket (yalnız okuma)
    files: Map("10-Kaynaklar/x.md" -> metin) — transkriptler ayrı, gerektiğinde okunur */
 const store = {
-  mode:null, root:null, roFiles:null, video:null, files:new Map(), webTr:new Map(), built:null,
+  mode:null, root:null, roFiles:null, video:null, files:new Map(), webTr:new Map(), built:null, mtimes:new Map(),
   async dir(name, create){ return this.root.getDirectoryHandle(name, {create:!!create}); },
   async loadFiles(){
-    this.files = new Map();
+    this.files = new Map(); this.mtimes = new Map();
+    const tkey = name => name.replace(/ - transkript\.md$/,"");
     if (this.mode==="fs"){
+      try{ const th = await this.dir(DIR_TR); for await (const [name,h] of th.entries()) if (h.kind==="file" && / - transkript\.md$/.test(name)) this.mtimes.set(tkey(name), (await h.getFile()).lastModified); }catch(e){}
       for (const d of [DIR_NOTES, DIR_ENT, DIR_ANALIZ]){
         let dh; try{ dh = await this.dir(d); }catch(e){ continue; }
         for await (const [name,h] of dh.entries()) if (h.kind==="file" && name.endsWith(".md")) this.files.set(d+"/"+name, await (await h.getFile()).text());
       }
     } else if (this.mode==="ro"){
-      for (const [p,f] of this.roFiles){ const m=p.match(/(?:^|\/)((?:10-Kaynaklar|20-Kavramlar|30-Analiz)\/[^/]+\.md)$/); if(m) this.files.set(m[1], await f.text()); }
+      for (const [p,f] of this.roFiles){ const m=p.match(/(?:^|\/)((?:10-Kaynaklar|20-Kavramlar|30-Analiz)\/[^/]+\.md)$/); if(m) this.files.set(m[1], await f.text());
+        const t=p.match(/(?:^|\/)90-Dokumler\/(.+) - transkript\.md$/); if(t) this.mtimes.set(t[1], f.lastModified); }
     }
     // web: files decrypt sırasında dolduruldu
   },
@@ -356,6 +379,7 @@ async function openPackage(key){
   store.files = new Map(Object.entries(data.files||{}).filter(([k])=>!k.startsWith(DIR_TR+"/")));
   store.webTr = new Map(Object.entries(data.files||{}).filter(([k])=>k.startsWith(DIR_TR+"/")).map(([k,v])=>[k.slice(DIR_TR.length+1),v]));
   store.built = data.built || p.built || null;
+  store.mtimes = new Map(Object.entries(data.mtimes||{}).map(([k,v])=>[k, Date.parse(v)]));
   WEB.key = key;
   await loadAll(false);
 }
@@ -475,6 +499,7 @@ function parseNote(rel, text){
   if (sec) sec.lines.forEach((l,k)=>{ const c=parseClaim(l, sec.start+1+k); if(c){ c.note=n; n.claims.push(c);} });
   n.checks = parseChecks(sections.find(s=>s.title==="Kontrol edilecekler"), rel, n);
   n.konu = n.tags.filter(t=>KONU[t]);
+  n.added = store.mtimes.get(n.title) || 0;
   n.stCount = {dog:0,cel:0,des:0,cur:0,oth:0}; n.claims.forEach(c=>n.stCount[c.st]++);
   return n;
 }
@@ -622,9 +647,12 @@ function checkList(items, showFrom){
     <input type="checkbox" data-check="${ch.gid}" ${ch.done?"checked":""} ${canEdit()?"":"disabled"} title="${canEdit()?"İşaretle (dosyaya kaydedilir)":"Yalnız okuma"}">
     <div>${inline(ch.text)}${showFrom?`<a class="from" href="${ch.owner.kind==="video"?"#/not/":"#/varlik/"}${enc(ch.owner.title)}">${esc(ch.owner.title)}</a>`:""}</div></li>`).join("")}</ul>`;
 }
-function card(n){
+const fmtDate = ms => ms ? new Date(ms).toLocaleDateString("tr-TR",{day:"numeric",month:"short",year:"numeric"}) : "";
+function card(n, showDate){
+  const fresh = n.added && (Date.now()-n.added) < 7*86400e3;
   return `<div class="card" data-go="#/not/${enc(n.title)}">
     <div class="t">${esc(n.title)}</div>
+    ${showDate&&n.added?`<div class="date ${fresh?"new":""}">${fresh?"Yeni · ":""}eklendi ${fmtDate(n.added)}</div>`:""}
     <div class="meta"><span>${esc(n.kanal||"bilinmiyor")}</span><span>${Math.round(n.sure)} dk</span><span>${n.claims.length} iddia</span>${n.ytId?`<span>▶ YouTube</span>`:""}</div>
     ${bar(n.stCount)}
     <div>${n.konu.map(t=>`<span class="chip tag">${KONU[t]}</span>`).join("")}</div>
@@ -660,26 +688,35 @@ function viewHome(){
   const hist = (obj, label, link) => { const max=Math.max(...Object.values(obj),1);
     return Object.entries(obj).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="hrow"><a href="${link(k)}">${esc(label(k))}</a><div class="hb" style="width:${v/max*100}%"></div><span>${v}</span></div>`).join(""); };
   const open = DB.checks.filter(c=>!c.done).length;
-  return `<h1>Genel bakış</h1><div class="sub">${DB.notes.length} video notu · ${Math.round(minutes/60)} saat kayıt · ${DB.claims.length} iddia · ${DB.entNotes.size} kavram notu</div>
-  <div class="stats">
-    ${ST_KEYS.map(k=>`<a class="stat" href="#/iddialar?st=${k}"><div class="n" style="color:${ST[k].color}">${tot[k]}</div><div class="l">${ST[k].label}</div></a>`).join("")}
-    <a class="stat" href="#/celiskiler"><div class="n">${DB.xconf.length}</div><div class="l">videolar arası çelişki</div></a>
-    <a class="stat" href="#/zaman"><div class="n">${DB.timeline.length}</div><div class="l">tarihli iddia</div></a>
-    <a class="stat" href="#/kontrol"><div class="n">${open}</div><div class="l">açık kontrol maddesi</div></a>
-    <a class="stat" href="#/kitaplar"><div class="n">${DB.books.length}</div><div class="l">anılan kitap / kaynak</div></a>
+  const recent = [...DB.notes].filter(n=>n.added).sort((a,b)=>b.added-a.added).slice(0,6);
+  const totN = DB.claims.length||1;
+  return `<div class="hero"><div><h1>İBY Araştırma Notları</h1><div class="sub">${DB.notes.length} video · ${Math.round(minutes/60)} saat kayıt · ${DB.claims.length} iddia · ${DB.entNotes.size} kavram notu · ${DB.books.length} kitap${store.built?` · paket ${esc(String(store.built).slice(0,10))}`:""}</div></div>
+    <form onsubmit="event.preventDefault();location.hash='#/iddialar?q='+encodeURIComponent(this.q.value)"><input class="search" name="q" placeholder="İddialarda ara…  ( / )"><button class="btn primary">Ara</button></form></div>
+  <div class="panel" style="padding:10px 16px;margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted)"><span>Tüm iddiaların durumu</span><span>${ST_KEYS.map(k=>`<span style="color:${ST[k].color}">${Math.round(tot[k]/totN*100)}% ${ST[k].label}</span>`).join(" · ")}</span></div>
+    <div class="strip">${ST_KEYS.map(k=>`<span style="width:${tot[k]/totN*100}%;background:${ST[k].color}"></span>`).join("")}</div></div>
+  <div class="tiles">
+    ${ST_KEYS.map(k=>`<a class="tile" href="#/iddialar?st=${k}" style="border-left-color:${ST[k].color}"><div class="n" style="color:${ST[k].color}">${tot[k]}</div><div class="l">${ST[k].label}</div></a>`).join("")}
+    <a class="tile" href="#/celiskiler"><div class="n">${DB.xconf.length}</div><div class="l">videolar arası çelişki</div></a>
+    <a class="tile" href="#/zaman"><div class="n">${DB.timeline.length}</div><div class="l">tarihli iddia</div></a>
+    <a class="tile" href="#/kitaplar"><div class="n">${DB.books.length}</div><div class="l">kitap / kaynak</div></a>
+    <a class="tile" href="#/kontrol"><div class="n">${open}</div><div class="l">açık kontrol maddesi</div></a>
   </div>
-  <div class="grid2" style="margin-top:14px">
+  <div class="home2">
+    <div><h2 style="margin-top:0">Son eklenen videolar <a class="btn small" href="#/videolar?sort=yeni" style="margin-left:6px">Tümü</a></h2>
+      <div class="recent">${recent.map(n=>card(n,true)).join("")||`<div class="empty">Tarih bilgisi yok.</div>`}</div></div>
+    <div><h2 style="margin-top:0">Bugün ne bakayım? <button class="btn small" data-act="shuffle" style="margin-left:6px">Başka seç</button></h2>
+      <div style="display:grid;gap:12px">${homePicks()}</div></div>
+  </div>
+  <div class="grid2" style="margin-top:18px">
     <div class="panel"><b>Kanallar</b>${hist(kanal, k=>k, k=>"#/videolar?kanal="+enc(k))}</div>
     <div class="panel"><b>Konular</b>${hist(konu, k=>KONU[k], k=>"#/videolar?konu="+enc(k))}</div>
   </div>
+  <h2>Anlatıcılar <a class="btn small" href="#/karsilastir" style="margin-left:6px">Tam tablo</a></h2>
+  <div class="panel" style="overflow-x:auto">${scoreTable(DB.speakers.slice(0,6))}</div>
   <h2>En çok geçen adlar <span class="sub" style="font-weight:400;font-size:13px">(çerçeveli olanların kendi notu var)</span></h2>
   <div class="panel">${top.map(e=>`<a class="chip ${e.note?"has":""}" href="#/varlik/${enc(e.name)}">${esc(e.name)} · ${e.notes.size}</a>`).join("")}</div>
-  <h2>Bugün ne bakayım? <button class="btn small" data-act="shuffle" style="margin-left:6px">Başka seç</button></h2>
-  <div class="grid2">${homePicks()}</div>
-  <h2>Anlatıcılar <a class="btn small" href="#/karsilastir" style="margin-left:6px">Tam tablo</a></h2>
-  <div class="panel">${scoreTable(DB.speakers.slice(0,6))}</div>
   <h2>En çok çürütülen veya çelişkili iddia içeren videolar</h2>
-  <div class="cards">${[...DB.notes].sort((a,b)=>(b.stCount.cur+b.stCount.cel)-(a.stCount.cur+a.stCount.cel)).slice(0,6).map(card).join("")}</div>`;
+  <div class="cards">${[...DB.notes].sort((a,b)=>(b.stCount.cur+b.stCount.cel)-(a.stCount.cur+a.stCount.cel)).slice(0,6).map(n=>card(n)).join("")}</div>`;
 }
 function homePicks(){
   const pick = a => a.length ? a[Math.floor(Math.random()*a.length)] : null;
@@ -700,16 +737,16 @@ function viewVideos(q){
   const kanallar = [...new Set(DB.notes.map(n=>n.kanal||"bilinmiyor"))].sort((a,b)=>a.localeCompare(b,"tr"));
   const s = low(q.get("q")||""), k=q.get("kanal")||"", t=q.get("konu")||"", sort=q.get("sort")||"ad";
   let list = DB.notes.filter(n => (!k || (n.kanal||"bilinmiyor")===k) && (!t || n.tags.includes(t)) && (!s || low(n.title+" "+n.raw).includes(s)));
-  const sorters = {ad:(a,b)=>a.title.localeCompare(b.title,"tr"), sure:(a,b)=>b.sure-a.sure, iddia:(a,b)=>b.claims.length-a.claims.length};
+  const sorters = {ad:(a,b)=>a.title.localeCompare(b.title,"tr"), sure:(a,b)=>b.sure-a.sure, iddia:(a,b)=>b.claims.length-a.claims.length, yeni:(a,b)=>b.added-a.added};
   list.sort(sorters[sort]||sorters.ad);
   return `<h1>Videolar</h1><div class="sub">${list.length} / ${DB.notes.length} not</div>
   <div class="toolbar">
     <input class="search" data-q="q" placeholder="Başlıkta veya notta ara…" value="${esc(q.get("q")||"")}">
     <select class="f" data-q="kanal"><option value="">Tüm kanallar</option>${kanallar.map(x=>`<option ${x===k?"selected":""}>${esc(x)}</option>`).join("")}</select>
     <select class="f" data-q="konu"><option value="">Tüm konular</option>${Object.entries(KONU).map(([v,l])=>`<option value="${v}" ${v===t?"selected":""}>${l}</option>`).join("")}</select>
-    <select class="f" data-q="sort"><option value="ad" ${sort==="ad"?"selected":""}>Ada göre</option><option value="sure" ${sort==="sure"?"selected":""}>Süreye göre</option><option value="iddia" ${sort==="iddia"?"selected":""}>İddia sayısına göre</option></select>
+    <select class="f" data-q="sort"><option value="ad" ${sort==="ad"?"selected":""}>Ada göre</option><option value="sure" ${sort==="sure"?"selected":""}>Süreye göre</option><option value="iddia" ${sort==="iddia"?"selected":""}>İddia sayısına göre</option><option value="yeni" ${sort==="yeni"?"selected":""}>Önce yeni eklenenler</option></select>
   </div>
-  <div class="cards">${list.map(card).join("") || `<div class="empty">Sonuç yok.</div>`}</div>`;
+  <div class="cards">${list.map(n=>card(n, sort==="yeni")).join("") || `<div class="empty">Sonuç yok.</div>`}</div>`;
 }
 function viewClaims(q){
   const s=low(q.get("q")||""), st=(q.get("st")||"").split(",").filter(Boolean), v=q.get("video")||"", who=q.get("who")||"", lim=+(q.get("n")||200);

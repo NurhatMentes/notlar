@@ -62,7 +62,14 @@ def main():
     salt = base64.b64decode(cfg["salt"])
     key = hashlib.pbkdf2_hmac("sha256", (user + "\x00" + pw).encode("utf-8"), salt, ITER, dklen=32)
     built = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
-    payload = json.dumps({"files": files, "built": built}, ensure_ascii=False).encode("utf-8")
+    mtimes = {}
+    trd = os.path.join(ROOT, "90-Dokumler")
+    if os.path.isdir(trd):
+        for name in os.listdir(trd):
+            if name.endswith(" - transkript.md"):
+                ts = os.path.getmtime(os.path.join(trd, name))
+                mtimes[name[:-len(" - transkript.md")]] = datetime.datetime.fromtimestamp(ts).astimezone().isoformat(timespec="seconds")
+    payload = json.dumps({"files": files, "built": built, "mtimes": mtimes}, ensure_ascii=False).encode("utf-8")
     gz = gzip.compress(payload, compresslevel=9)
     iv = secrets.token_bytes(12)
     ct = AESGCM(key).encrypt(iv, gz, None)

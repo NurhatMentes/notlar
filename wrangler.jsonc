@@ -1,0 +1,6 @@
+{
+  // Cloudflare: statik site (Workers Static Assets). Yayinla.bat -> npx wrangler deploy
+  "name": "notlar",
+  "compatibility_date": "2026-12-08",
+  "assets": { "directory": "./_site", "not_found_handling": "404-page" }
+}

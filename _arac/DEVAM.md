@@ -9,6 +9,9 @@ TAMAMLANDI
 - Notlar.html: yerel (klasör bağlı, yazabilir) + çevrim içi (notlar.enc şifreli, yalnız okuma) sürüm.
 - Repo: https://github.com/NurhatMentes/notlar (yalnız site + şifreli paket; notlar .gitignore'da).
 
+SİTE SAYFALARI: Genel bakış (rastgele seçim + anlatıcı tablosu), Videolar, İddialar, Kişi/yer/kavram, Çapraz çelişkiler, Zaman çizelgesi (log ölçekli SVG + liste), Kontrol listesi, Bağlantı grafiği (canvas), Karşılaştır (kim ne demiş).
+YAYIN: GitHub Pages (repo public kaldıkça) + Cloudflare Pages (Cloudflare Kur.bat bir kez; sonra Yayinla.bat _site/ klasörünü wrangler ile yollar; repo private olabilir).
+
 AKIŞ
 - Yeni video: videoyu iby klasörüne koy → "Yeni Video Ekle.bat" → BEKLEYEN.md'deki mesajı Claude Code'a ver → notlar yazılır → normalize.py.
 - Yayın: "Yayinla.bat" (kullanıcı adı + parola sorar; aynı bilgilerle siteye girilir).

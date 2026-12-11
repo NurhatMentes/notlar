@@ -361,7 +361,7 @@ async function pickRoot(){
   try{
     const h = await window.showDirectoryPicker({id:"arastirma", mode:"readwrite"});
     try { await h.getDirectoryHandle(DIR_NOTES); }
-    catch(e){ alert("Bu klasörde '10-Kaynaklar' yok. Lütfen F:\\Nurhat\\Arastirma klasörünü seç."); return; }
+    catch(e){ alert("Bu klasörde '10-Kaynaklar' yok. Notların asıl klasörünü seç: C:\\Users\\nurha\\OneDrive\\Beynim\\🔭 400-Arastirma"); return; }
     store.mode="fs"; store.root=h; await idb.set("root", h); await loadAll();
   }catch(e){ if (e.name!=="AbortError") alert(e.message); }
 }
@@ -587,13 +587,14 @@ function eraOf(y){
 /* ================== Görünümler ================== */
 function viewWelcome(){
   const fsOK = "showDirectoryPicker" in window;
+  const yol = "C:\\Users\\nurha\\OneDrive\\Beynim\\🔭 400-Arastirma";
   return `<div class="welcome">
     <h1>İBY Araştırma Notları</h1>
-    <p>Notlar bilgisayarında, <b>F:\\Nurhat\\Arastirma</b> klasöründe duruyor. Bu sayfa o klasörü okur; yaptığın değişiklikleri aynı .md dosyalarına kaydeder (Obsidian ile uyumlu).</p>
-    ${fsOK ? `<button class="btn primary" onclick="pickRoot()">Arastirma klasörünü seç</button><span id="recon"></span>` :
+    <p>Bu sayfa notların olduğu klasörü doğrudan okur ve değişiklikleri aynı .md dosyalarına kaydeder (Obsidian ile aynı dosyalar).</p>
+    ${fsOK ? `<button class="btn primary" onclick="pickRoot()">Not klasörünü seç</button><span id="recon"></span>` :
       `<p><b>Bu tarayıcı klasöre yazmayı desteklemiyor.</b> Düzenleme için sayfayı Microsoft Edge veya Google Chrome ile aç.</p>`}
     <div><button class="btn" onclick="pickReadOnly()">Yalnız okumak için klasör yükle</button></div>
-    <p style="font-size:13px;margin-top:22px">Klasör seçme penceresinde <b>F:\\Nurhat\\Arastirma</b> klasörüne gir ve “Klasörü seç”e bas; tarayıcı düzenleme izni sorunca “Dosyaları düzenle”ye izin ver.</p>
+    <p style="font-size:13px;margin-top:22px">Seçilecek klasör, içinde <b>10-Kaynaklar</b> olan klasördür:<br><b>${esc(yol)}</b><br>Klasör penceresinde bu klasöre gir, “Klasörü seç”e bas; tarayıcı izin sorunca “Dosyaları düzenle”ye izin ver. (Not: F:\\Nurhat\\Arastirma içindeki kısayol klasörleri tarayıcıda çalışmaz; asıl klasörü seç.)</p>
   </div>`;
 }
 function viewHome(){

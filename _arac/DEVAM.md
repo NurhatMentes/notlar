@@ -1,6 +1,17 @@
 # iby video notları — durum (11.12.2026)
 
-TAMAMLANDI: 41 video, 41 transkript (90-Dokumler), 41 not (10-Kaynaklar; "ANTİK DÜNYANIN SIĞINAĞI_2" aynı videonun kopyası, ".mkv" Mars kopyası atlandı).
-Son temizlik yapıldı (normalize.py): ad yazımları tekleştirildi, söyleyen: kişileri wikilink, İddialar dakika sırasında, izin dışı etiket yok.
+TAMAMLANDI
+- 41 video → 41 transkript (90-Dokumler), 40 not (10-Kaynaklar; JBidenPedofil kaldırıldı, SIĞINAĞI_2 kopya).
+- 86 kişi/yer/kavram notu (20-Kavramlar), zaman çizelgesi (30-Analiz/Zaman çizelgesi.md, 197 olay).
+- Çelişkili iddialarda "(çelişki: …)" açıklaması; Kontrol edilecekler maddeleri "- [ ]" kutulu.
+- Notlar.html: yerel (klasör bağlı, yazabilir) + çevrim içi (notlar.enc şifreli, yalnız okuma) sürüm.
+- Repo: https://github.com/NurhatMentes/notlar (yalnız site + şifreli paket; notlar .gitignore'da).
 
-Araçlar: transcribe.py (faster-whisper large-v3-turbo), not_brief.md (şablon + standart adlar), normalize.py (tekrar çalıştırılabilir; --dry ile deneme).
+AKIŞ
+- Yeni video: videoyu iby klasörüne koy → "Yeni Video Ekle.bat" → BEKLEYEN.md'deki mesajı Claude Code'a ver → notlar yazılır → normalize.py.
+- Yayın: "Yayinla.bat" (kullanıcı adı + parola sorar; aynı bilgilerle siteye girilir).
+- Ad yazımı standartları: not_brief.md; kavram notu şablonu: kavram_brief.md; zaman: zaman_brief.md.
+- Anlatıcı adı: "İlhan Berat Yılmam" (kullanıcı düzeltti).
+
+BİLİNEN EKSİKLER
+- YouTube adresi bulunamayan videolar: Irkların Yaratılışı (aday HikrMHTC88E), Mars Nükleer, ONLAR BİLİYORDU, ÜZERİ KAPATILMIŞ, Tüm Sırlarıyla MANİSA (aday 0DkXENVlN6o, başlık farklı), videoplayback.

@@ -299,6 +299,7 @@ const store = {
 const WEB = {pkg:null, keyStoreName:"iby_notlar_anahtar"};
 async function tryWeb(){
   if (!/^https?:$/.test(location.protocol)) return false;
+  if (new URLSearchParams(location.search).get("yerel")==="1") return false; // Notlari Ac.bat yerel sunucudan açar
   let r; try{ r = await fetch("notlar.enc", {cache:"no-cache"}); }catch(e){ return false; }
   if (!r.ok) return false;
   WEB.pkg = await r.json(); store.mode="web";

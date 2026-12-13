@@ -468,6 +468,7 @@ function parseChecks(sec, rel, owner){
 }
 function parseClaim(line, idx){
   const m = line.match(/^- \[(\d{2}:\d{2}:\d{2})\]\s*(.*)$/); if(!m) return null;
+  m[2] = m[2].replace(/\s\^i-[a-z0-9]+\s*$/, ""); // v2 uygulamasının eklediği kalıcı kimlik
   const parts = m[2].split(/\s+—\s+(?=(?:söyleyen|durum|ilgili):)/);
   const c = {ts:m[1], sec:secOf(m[1]), text:parts[0], who:"", stRaw:"", rel:"", line, idx};
   for (const p of parts.slice(1)){

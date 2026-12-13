@@ -13,3 +13,13 @@ __pycache__/
 /_arac/BEKLEYEN.md
 /_site/
 
+
+# v2 veri klasörleri (notlar gibi yayınlanmaz) ve yerel test çıktıları
+/40-Kanitlar/
+/50-Olaylar/
+/60-Arastirma/
+/70-Raporlar/
+/80-Gecmis/
+/_arac/ekran/
+/_arac/test-ornek-rapor.pdf
+/*.zip

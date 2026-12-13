@@ -24,17 +24,31 @@ def load_cfg():
     json.dump(cfg, open(AYAR, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     return cfg
 
+def data_root():
+    """Notların gerçek klasörü. 10-Kaynaklar bir bağlantıysa (junction) asıl klasörü bulur; yeni klasörler oradadır."""
+    # NOTLAR_VERI: yalnız deneme paketi (NOTLAR_OUT) üretirken başka bir veri klasörü kullanılır; yayını etkilemez
+    if os.environ.get("NOTLAR_VERI") and os.environ.get("NOTLAR_OUT"):
+        return os.environ["NOTLAR_VERI"]
+    return os.path.dirname(os.path.realpath(os.path.join(ROOT, "10-Kaynaklar")))
+
+VERI = ["10-Kaynaklar", "20-Kavramlar", "30-Analiz", "40-Kanitlar", "50-Olaylar", "60-Arastirma", "70-Raporlar", "80-Gecmis"]
+HARIC_KLASOR = {"80-Gecmis/surumler", "40-Kanitlar/Dosyalar"}   # dosya kopyaları ve PDF ekleri pakete girmez
+
 def collect(cfg):
     files = {}
     haric = set(cfg["yayinlanmayacak_notlar"])
-    dirs = ["10-Kaynaklar", "20-Kavramlar", "30-Analiz"] + (["90-Dokumler"] if cfg["transkriptleri_yayinla"] else [])
+    base = data_root()
+    dirs = VERI + (["90-Dokumler"] if cfg["transkriptleri_yayinla"] else [])
     for d in dirs:
-        p = os.path.join(ROOT, d)
-        if not os.path.isdir(p):
+        top = os.path.join(base, d)
+        if not os.path.isdir(top):
             continue
-        for name in sorted(os.listdir(p)):
-            if name.endswith(".md") and name not in haric:
-                files[d + "/" + name] = open(os.path.join(p, name), encoding="utf-8").read().replace("\r\n", "\n")
+        for cur, sub, names in os.walk(top):
+            rel_dir = os.path.relpath(cur, base).replace("\\", "/")
+            sub[:] = [x for x in sorted(sub) if (rel_dir + "/" + x) not in HARIC_KLASOR]
+            for name in sorted(names):
+                if name.endswith(".md") and name not in haric:
+                    files[rel_dir + "/" + name] = open(os.path.join(cur, name), encoding="utf-8").read().replace("\r\n", "\n")
     return files
 
 def credentials():
@@ -63,7 +77,7 @@ def main():
     key = hashlib.pbkdf2_hmac("sha256", (user + "\x00" + pw).encode("utf-8"), salt, ITER, dklen=32)
     built = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
     mtimes = {}
-    trd = os.path.join(ROOT, "90-Dokumler")
+    trd = os.path.join(data_root(), "90-Dokumler")
     if os.path.isdir(trd):
         for name in os.listdir(trd):
             if name.endswith(" - transkript.md"):
@@ -75,15 +89,20 @@ def main():
     ct = AESGCM(key).encrypt(iv, gz, None)
     pkg = {"v": 1, "kdf": "PBKDF2-SHA256", "iter": ITER, "enc": "AES-256-GCM", "gz": True,
            "salt": cfg["salt"], "iv": base64.b64encode(iv).decode(), "ct": base64.b64encode(ct).decode(), "built": built}
-    out = os.path.join(ROOT, "notlar.enc")
+    out = os.environ.get("NOTLAR_OUT") or os.path.join(ROOT, "notlar.enc")   # NOTLAR_OUT: deneme paketi (yayını etkilemez)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(pkg, f)
-    # Cloudflare Pages / herhangi bir statik sunucu için yalnız gerekli dosyalar: _site/
-    import shutil
-    site = os.path.join(ROOT, "_site"); os.makedirs(site, exist_ok=True)
-    for name in ("Notlar.html", "index.html", "notlar.enc"):
-        shutil.copyfile(os.path.join(ROOT, name), os.path.join(site, name))
-    open(os.path.join(site, "_headers"), "w", encoding="utf-8").write("/*\n  X-Robots-Tag: noindex\n  Cache-Control: no-cache\n")
+    if not os.environ.get("NOTLAR_OUT"):
+        # Statik sunucu için yalnız gerekli dosyalar: _site/
+        import shutil
+        site = os.path.join(ROOT, "_site"); os.makedirs(site, exist_ok=True)
+        for name in ("Notlar.html", "index.html", "notlar.enc"):
+            shutil.copyfile(os.path.join(ROOT, name), os.path.join(site, name))
+        # yeni arayüz (v2) yalnız kullanıcı onayından sonra yayınlanır: _arac/v2_yayin.ok dosyası varsa
+        if os.path.isdir(os.path.join(ROOT, "app")) and os.path.exists(os.path.join(ROOT, "_arac", "v2_yayin.ok")):
+            shutil.rmtree(os.path.join(site, "app"), ignore_errors=True)
+            shutil.copytree(os.path.join(ROOT, "app"), os.path.join(site, "app"))
+        open(os.path.join(site, "_headers"), "w", encoding="utf-8").write("/*\n  X-Robots-Tag: noindex\n  Cache-Control: no-cache\n")
     n_tr = sum(1 for k in files if k.startswith("90-Dokumler/"))
     print(f"notlar.enc yazildi: {len(files) - n_tr} not + {n_tr} transkript, {len(payload)//1024} KB -> sifreli {os.path.getsize(out)//1024} KB")
 

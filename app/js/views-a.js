@@ -43,8 +43,8 @@ ACT["refresh"] = () => render(true);
 const histList = items => items.length ? `<table class="tbl small"><tr><th>Zaman</th><th>Tür</th><th>Kayıt</th><th>Önce → Sonra</th></tr>${items.map(h => `<tr><td class="nowrap">${esc(h.at)}</td><td>${esc(h.tur)}</td><td>${esc(clip(h.oz, 110))}<div class="muted small">${esc(h.rel)}</div></td><td>${h.once ? esc(clip(h.once, 60)) + " → " : ""}${esc(clip(h.sonra, 80))}</td></tr>`).join("")}</table>` : `<div class="empty">Kayıt yok.</div>`;
 
 /* ================== 1. Araştırma Merkezi ==================
-   Tasarım: "araştırma masası". Kutular yerine tipografi ve ince çizgiler; üstte arama, altında tek satır envanter,
-   solda "araştırmaya devam et", sağda birleşik etkinlik akışı, en altta keşif şeridi. */
+   Sıra: arama + günün merakı → kaldığın yer → envanter şeridi → arşivinden hesaplananlar → devam et + etkinlik → durum → keşif.
+   Boş gruplar gösterilmez; yeni başlayan kullanıcı yalnız yapabileceği işleri görür. */
 const nf = n => Number(n).toLocaleString("tr-TR");
 function relDay(ms) { if (!ms) return ""; const d = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(ms).setHours(0, 0, 0, 0)) / 86400e3); return d <= 0 ? "bugün" : d === 1 ? "dün" : d < 7 ? d + " gün önce" : fmtDate(ms); }
 function recentViewed() { try { return JSON.parse(localStorage.getItem("iby_son") || "[]"); } catch (e) { return []; } }
@@ -56,8 +56,8 @@ function trackView(path) {
   const list = recentViewed().filter(x => x.h !== "#/" + path); list.unshift({ h: "#/" + path, l: label, k: kind, t: Date.now() }); try { localStorage.setItem("iby_son", JSON.stringify(list.slice(0, 14))); } catch (e) { }
 }
 /* Geçmiş kaydı türlerinin okunur adları (etkinlik akışı) */
-const HIST_LABEL = { "iddia-durum": "Doğruluk durumu değişti", "dosya-acildi": "Araştırma dosyası açıldı", "kanit-eklendi": "Kanıt eklendi", "kanit-silindi": "Kanıt silindi", "kanit-guncellendi": "Kanıt güncellendi", "dosya-guncellendi": "Araştırma güncellendi", "kaynak-eklendi": "Kaynak eklendi", "kaynak-guncellendi": "Kaynak güncellendi", "kaynak-silindi": "Kaynak silindi", "olay-eklendi": "Olay eklendi", "olay-guncellendi": "Olay güncellendi", "profil-guncellendi": "Profil düzenlendi", "defter-eklendi": "Defter kaydı eklendi", "defter-guncellendi": "Defter kaydı güncellendi", "defter-silindi": "Defter kaydı silindi", "kume-olusturuldu": "Karşılaştırma kümesi oluşturuldu", "kume-guncellendi": "Karşılaştırma kümesi güncellendi", "kume-silindi": "Karşılaştırma kümesi silindi", "kuyruk-eklendi": "Kuyruğa eklendi", "kuyruk-tamamlandi": "Kuyruk maddesi tamamlandı", "rapor-kaydedildi": "Rapor kaydedildi", "geri-yukleme": "Yedekten geri yüklendi", "surume-donus": "Eski sürüme dönüldü", "kimlik-gecisi": "Kalıcı kimlik geçişi", "ham-duzenleme": "Not elle düzenlendi", "kontrol": "Kontrol maddesi işaretlendi" };
-const histIcon = t => /kanit|kaynak/.test(t) ? "kaynak" : /iddia|dosya/.test(t) ? "iddia" : /olay/.test(t) ? "olay" : /profil/.test(t) ? "varlik" : /defter/.test(t) ? "defter" : /kume/.test(t) ? "karsi" : /kuyruk|kontrol/.test(t) ? "kuyruk" : /rapor|yedek|geri|surum/.test(t) ? "rapor" : "ayar";
+const HIST_LABEL = { "iddia-durum": "Doğruluk durumu değişti", "dosya-acildi": "Araştırma dosyası açıldı", "kanit-eklendi": "Kanıt eklendi", "kanit-silindi": "Kanıt silindi", "kanit-guncellendi": "Kanıt güncellendi", "dosya-guncellendi": "Araştırma güncellendi", "kaynak-eklendi": "Kaynak eklendi", "kaynak-guncellendi": "Kaynak güncellendi", "kaynak-silindi": "Kaynak silindi", "olay-eklendi": "Olay eklendi", "olay-guncellendi": "Olay güncellendi", "profil-guncellendi": "Profil düzenlendi", "defter-eklendi": "Defter kaydı eklendi", "defter-guncellendi": "Defter kaydı güncellendi", "defter-silindi": "Defter kaydı silindi", "kume-olusturuldu": "Karşılaştırma kümesi oluşturuldu", "kume-guncellendi": "Karşılaştırma kümesi güncellendi", "kume-silindi": "Karşılaştırma kümesi silindi", "kuyruk-eklendi": "Kuyruğa eklendi", "kuyruk-tamamlandi": "Kuyruk maddesi tamamlandı", "rapor-kaydedildi": "Rapor kaydedildi", "geri-yukleme": "Yedekten geri yüklendi", "surume-donus": "Eski sürüme dönüldü", "kimlik-gecisi": "Kalıcı kimlik geçişi", "ham-duzenleme": "Not elle düzenlendi", "kontrol": "Kontrol maddesi işaretlendi", "merak-eklendi": "Merak kartı eklendi", "merak-guncellendi": "Merak kartı güncellendi", "merak-silindi": "Merak kartı silindi" };
+const histIcon = t => /merak/.test(t) ? "merak" : /kanit|kaynak/.test(t) ? "kaynak" : /iddia|dosya/.test(t) ? "iddia" : /olay/.test(t) ? "olay" : /profil/.test(t) ? "varlik" : /defter/.test(t) ? "defter" : /kume/.test(t) ? "karsi" : /kuyruk|kontrol/.test(t) ? "kuyruk" : /rapor|yedek|geri|surum/.test(t) ? "rapor" : "ayar";
 function homeFeed() {
   const it = [];
   for (const n of DB.notes) if (n.added) it.push({ t: n.added, ic: "video", k: "Video notu eklendi", l: n.title, h: "#/video/" + enc(n.title), s: `${n.claims.length} iddia` });
@@ -117,7 +117,7 @@ function viewMerkez() {
   const pct = (n, of) => of ? (n / of * 100) : 0, pctTxt = (n, of) => { const p = pct(n, of); return (p > 0 && p < 1 ? p.toFixed(1) : Math.round(p)) + "%"; };
   const ic = k => icon(k), profN = DB.entNotes.size, speakers = DB.speakers.length;
   // --- envanter ---
-  const inv = [["video", "Video arşivi", DB.notes.length, `${Math.round(minutes / 60)} saat kayıt`, "#/videolar"], ["iddia", "İddia havuzu", DB.claims.length, `${nf(dos.length)} araştırma dosyası`, "#/iddialar"], ["kaynak", "Kaynak arşivi", DB.sources.size, `${nf(evAll.des + evAll.kar + evAll.bag)} kanıt bağlantısı`, "#/kaynaklar"], ["kisi", "Kişi profilleri", cnt("Kişi"), `${nf(speakers)} anlatıcı`, "#/varliklar?tab=Kişi"], ["olay", "Olay kayıtları", cnt("Olay"), `${nf(DB.timelineRaw.length)} tarihli bilgi`, "#/varliklar?tab=Olay"], ["kavram", "Kavramlar", cnt("Kavram"), `${nf(profN)} profil notu`, "#/varliklar?tab=Kavram"], ["yer", "Coğrafi kayıtlar", cnt("Yer"), "yer ve bölge", "#/varliklar?tab=Yer"], ["kitap", "Kitap arşivi", DB.books.length, "videolarda anılan", "#/kitaplik"]];
+  const inv = [["video", "Video", DB.notes.length, `${Math.round(minutes / 60)} saat kayıt`, "#/videolar"], ["iddia", "İddia", DB.claims.length, `${nf(dos.length)} araştırma dosyası`, "#/iddialar"], ["kaynak", "Kaynak", DB.sources.size, `${nf(evAll.des + evAll.kar + evAll.bag)} kanıt bağlantısı`, "#/kaynaklar"], ["kisi", "Kişi", cnt("Kişi"), `${nf(speakers)} anlatıcı`, "#/varliklar?tab=Kişi"], ["olay", "Olay", cnt("Olay"), `${nf(DB.timelineRaw.length)} tarihli bilgi`, "#/varliklar?tab=Olay"], ["kavram", "Kavram", cnt("Kavram"), `${nf(profN)} profil notu`, "#/varliklar?tab=Kavram"], ["yer", "Yer", cnt("Yer"), "yer ve bölge", "#/varliklar?tab=Yer"], ["kitap", "Kitap", DB.books.length, "videolarda anılan", "#/kitaplik"]];
   // --- araştırmaya devam et ---
   const byRecent = (a, b) => (b.son_arastirma || "").localeCompare(a.son_arastirma || "");
   const evTxt = n => `${n.des} destekleyen · ${n.kar} karşı çıkan · ${n.bag} bağlam`;
@@ -137,7 +137,7 @@ function viewMerkez() {
   const prioCls = p => "pr-" + Math.max(0, PRIO.indexOf(p));
   const card = (x, big) => `<a class="wk ${big ? "big" : ""}" href="${x.href}"><span class="wk-top">${x.st ? stBadge(x.st) : ""}${x.prog ? progBadge(x.prog) : ""}${x.prio ? `<span class="pr ${prioCls(x.prio)}">${esc(x.prio)} öncelik</span>` : ""}${x.kind ? `<span class="ty">${esc(x.kind)}</span>` : ""}${x.ty ? `<span class="ty ty-${typeKey(x.ty)}">${esc(x.ty)}</span>` : ""}${x.date ? `<time>${typeof x.date === "number" ? relDay(x.date) : esc(String(x.date).slice(0, 10))}</time>` : ""}</span>
       <b class="wk-t">${esc(x.title)}</b>${x.desc ? `<span class="wk-d">${esc(x.desc)}</span>` : ""}${x.ev ? `<span class="wk-foot">${evPills(x.ev)}<span class="muted">${evTxt(evCount(x.ev))}</span></span>` : ""}</a>`;
-  const group = (title, n, more, items, empty, big) => `<section class="wkg"><header><h3>${title}</h3>${n != null ? `<span class="cnt">${nf(n)}</span>` : ""}<span class="grow"></span>${more || ""}</header>${items.length ? `<div class="wk-list ${big ? "cols" : ""}">${items.map(x => card(x, big)).join("")}</div>` : `<div class="rc-empty">${empty}</div>`}</section>`;
+  const group = (title, n, more, items, big) => !items.length ? "" : `<section class="wkg"><header><h3>${title}</h3>${n != null ? `<span class="cnt">${nf(n)}</span>` : ""}<span class="grow"></span>${more || ""}</header><div class="wk-list ${big ? "cols" : ""}">${items.map(x => card(x, big)).join("")}</div></section>`;
   const lastOpen = open.slice().sort(byRecent)[0], lastSeen = recentViewed()[0];
   const resume = lastOpen ? { href: "#/iddia/" + lastOpen.id, l: lastOpen.baslik, s: `${PROG[lastOpen.arastirma]} · ${evTxt(evCount(lastOpen))}`, d: lastOpen.son_arastirma || lastOpen.ilk_kayit } : lastSeen ? { href: lastSeen.h, l: lastSeen.l, s: lastSeen.k, d: relDay(lastSeen.t) } : null;
   // --- etkinlik ---
@@ -153,14 +153,27 @@ function viewMerkez() {
   const stRow = k => `<a class="sx" href="#/iddialar?st=${k}" title="${esc(ST[k].desc)}"><span class="sx-l"><i class="b-${k}"></i>${ST[k].label}</span><span class="sx-bar"><i class="b-${k}" style="width:${Math.max(tot[k] ? 1.5 : 0, pct(tot[k], N))}%"></i></span><b>${nf(tot[k])}</b><em>${pctTxt(tot[k], N)}</em></a>`;
   const pgRow = (label, n, of, href, cls, note) => `<a class="sx" href="${href}" ${note ? `title="${esc(note)}"` : ""}><span class="sx-l"><i class="${cls}"></i>${label}</span><span class="sx-bar"><i class="${cls}" style="width:${Math.max(n ? 1.5 : 0, pct(n, of))}%"></i></span><b>${nf(n)}</b><em>${pctTxt(n, of)}</em></a>`;
   const noDos = DB.claims.length - dos.filter(d => d.claim).length;
+  const groups = [group("Yarım kalan araştırmalar", open.length, `<a href="#/iddialar?dosya=1">Tüm dosyalar</a>`, half, true),
+    group("Son görüntülenenler", null, "", seen), group("Öncelikli kontroller", openChecks, `<a href="#/kuyruk?tab=oto">${nf(autoN)} otomatik öneri</a>`, [...prioQ, ...prioC]),
+    group(noEv.length ? "Kanıt bekleyen dosyalar" : "Dosyası açılmamış çelişkiler", noEv.length || celNoDos.length, `<a href="${noEv.length ? "#/kuyruk?tab=oto" : "#/iddialar?st=cel&prog=arastirilmadi"}">Hepsi</a>`, needSrc),
+    group("Karşı kanıt bekleyenler", oneSided.length || null, "", needCounter)].filter(Boolean);
+  const wide = half.length ? groups.shift() : "", insights = archiveInsights().slice(0, 3);
   return `<div class="rc">
-  <header class="rc-hero"><div class="rc-hero-main"><div class="rc-eyebrow">İBY Araştırma Kütüphanesi</div><h1>Araştırma Merkezi</h1>
-      <p class="rc-lead">${nf(DB.notes.length)} videoda söylenen ${nf(DB.claims.length)} iddia; kaynakları, kanıtları ve aralarındaki bağlarla tek çalışma alanında.</p>
-      <div class="hm-search rc-search">${ic("ara")}<input id="hs" placeholder="Video, iddia, kaynak, kişi, olay, kavram, kitap, not ara…" autocomplete="off" aria-label="Her yerde ara"><kbd>Enter</kbd><button class="btn primary" data-act="home-search">Ara</button><div id="hsr"></div></div>
-      <nav class="rc-quick" aria-label="Hızlı işlemler">${E ? `<a class="qk" data-act="defter-new" data-tur="not">${ic("arti")}Yeni araştırma notu</a><a class="qk" data-act="defter-new" data-tur="hipotez">${ic("hipotez")}Yeni hipotez</a><a class="qk" data-act="src-new">${ic("kaynak")}Kaynak ekle</a><a class="qk" data-act="event-new">${ic("olay")}Olay ekle</a>` : ""}<a class="qk" href="#/iddialar?prog=arastirilmadi">${ic("iddia")}İncelenecek iddia seç</a><a class="qk" href="#/kuyruk">${ic("kuyruk")}Araştırma kuyruğu</a></nav></div>
-    <aside class="rc-resume">${resume ? `<div class="rc-eyebrow">Kaldığın yer</div><b>${esc(clip(resume.l, 110))}</b><span>${esc(resume.s)}</span><div class="rc-resume-foot"><time>${esc(String(resume.d || "").slice(0, 10))}</time><a class="btn primary" href="${resume.href}">Devam et ${ic("ok")}</a></div>` : `<div class="rc-eyebrow">Başlangıç</div><b>Henüz açık bir araştırma yok</b><span>Bir iddianın sayfasında “Araştırma dosyası aç” ile ilk dosyanı oluştur; kaynak ve kanıtlar o dosyada toplanır.</span><div class="rc-resume-foot"><span></span><a class="btn primary" href="#/iddialar?st=cel">Çelişkili iddialardan başla ${ic("ok")}</a></div>`}</aside></header>
+  <header class="rc-hero"><div class="rc-hero-main"><h1>Bugün neyin peşindesin?</h1>
+      <p class="rc-lead">${nf(DB.notes.length)} videoda söylenen ${nf(DB.claims.length)} iddia; kaynakları, kanıtları ve aralarındaki bağlarla.</p>
+      <div class="hm-search rc-search">${ic("ara")}<input id="hs" placeholder="Kişi, yer, iddia, kitap ya da sayfa ara…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hsr" aria-label="Her yerde ara"><kbd>Ctrl K</kbd><button class="btn primary" data-act="home-search">Ara</button><div id="hsr"></div></div>
+      <nav class="rc-quick" aria-label="Hızlı işlemler">${E ? `<a class="qk" data-act="defter-new" data-tur="not" tabindex="0">${ic("arti")}Not yaz</a><a class="qk" data-act="defter-new" data-tur="hipotez" tabindex="0">${ic("hipotez")}Hipotez kur</a><a class="qk" data-act="src-new" tabindex="0">${ic("kaynak")}Kaynak ekle</a><a class="qk" data-act="event-new" tabindex="0">${ic("olay")}Olay ekle</a>` : ""}<a class="qk" href="#/iddialar?prog=arastirilmadi">${ic("iddia")}İncelenecek iddia seç</a><a class="qk" href="#/merak?tab=kopru">${ic("zaman")}Zaman köprüsü kur</a></nav>
+      <a class="rc-resume" href="${resume ? resume.href : "#/iddialar?st=cel"}"><span class="rc-eyebrow">${resume ? "Kaldığın yer" : "Başlangıç"}</span><b>${esc(clip(resume ? resume.l : "Çelişkili bir iddia seç ve ilk araştırma dosyanı aç", 110))}</b><span class="rc-resume-s">${resume ? `${esc(resume.s)}${resume.d ? " · " + esc(String(resume.d).slice(0, 10)) : ""}` : "Kaynak ve kanıtların o dosyada toplanır."}</span>${ic("ok")}</a></div>
+    ${dailyCard()}</header>
 
-  <section class="rc-inv" aria-label="Araştırma envanteri">${inv.map(([k, l, n, s, h]) => `<a class="iv iv-${k}" href="${h}"><span class="iv-ic">${ic(k)}</span><span class="iv-n">${nf(n)}</span><span class="iv-l">${l}</span><span class="iv-s">${s}</span></a>`).join("")}</section>
+  <section class="rc-inv" aria-label="Arşivinde ne var">${inv.map(([k, l, n, s, h]) => `<a class="iv iv-${k}" href="${h}"><span class="iv-n">${nf(n)}</span><span class="iv-l">${l}</span><span class="iv-s">${s}</span></a>`).join("")}</section>
+
+  ${insights.length ? `<section><header class="rc-sec"><h2>Arşivinden</h2><span class="muted">notlarından hesaplanan bağlantılar</span><span class="grow"></span><a href="#/merak?tab=arsiv">Tümü</a></header><div class="ins-grid">${insights.map(insightCard).join("")}</div></section>` : ""}
+
+  <div class="rc-grid"><section class="rc-work"><header class="rc-sec"><h2>Araştırmaya devam et</h2><span class="muted">yarım kalanlar, eksikler ve öncelikler</span></header>
+      ${wide}${groups.length ? `<div class="wk-two">${groups.join("")}</div>` : wide ? "" : `<div class="rc-empty">Bekleyen iş yok.</div>`}</section>
+    <aside class="rc-act"><header class="rc-sec"><h2>Son aktiviteler</h2><span class="grow"></span><a href="#/rapor?tab=gecmis">İşlem geçmişi</a></header>
+      <ol class="actlist">${feed.map(x => `<li><a href="${x.h}"><span class="act-ic act-${x.ic}">${ic(x.ic)}</span><span class="act-b"><span class="act-k">${esc(x.k)}${x.s ? ` <em>${esc(clip(x.s, 40))}</em>` : ""}</span><span class="act-t">${esc(clip(x.l, 110))}</span></span><time>${relDay(x.t)}</time></a></li>`).join("") || `<li class="rc-empty">Henüz etkinlik yok.</li>`}</ol></aside></div>
 
   <section class="rc-state"><div class="rc-panel"><header><h2>Doğruluk durumu</h2><span class="muted">iddia havuzunun tamamı · ${nf(DB.claims.length)} iddia</span><span class="grow"></span><a href="#/kaynaklar?tab=rehber">Durumlar ne anlama geliyor?</a></header>
       <div class="strip tall">${ST_KEYS.map(k => `<span class="b-${k}" style="width:${pct(tot[k], N)}%" title="${ST[k] ? ST[k].label : "diğer"}: ${nf(tot[k])}"></span>`).join("")}</div>
@@ -170,15 +183,6 @@ function viewMerkez() {
       <div class="sx-list">${pgRow("Araştırılıyor", dos.filter(d => d.arastirma === "arastiriliyor").length, dos.length, "#/iddialar?prog=arastiriliyor", "pgc-a")}${pgRow("Kaynak bekliyor", dos.filter(d => d.arastirma === "kaynak-bekliyor").length, dos.length, "#/iddialar?prog=kaynak-bekliyor", "pgc-k")}${pgRow("Değerlendirme bekliyor", dos.filter(d => d.arastirma === "degerlendirme-bekliyor").length, dos.length, "#/iddialar?prog=degerlendirme-bekliyor", "pgc-d")}${pgRow("Tamamlandı", done, dos.length, "#/iddialar?prog=tamamlandi", "pgc-t")}</div>
       <div class="rc-evsum">Bağlanan kanıtlar: <b class="evtag des">${nf(evAll.des)} destekleyen</b> · <b class="evtag kar">${nf(evAll.kar)} karşı çıkan</b> · <b class="evtag bag">${nf(evAll.bag)} bağlam</b>${noEv.length ? ` · <a href="#/kuyruk?tab=oto">${nf(noEv.length)} dosya kanıt bekliyor</a>` : ""}</div></div></section>
 
-  <div class="rc-grid"><section class="rc-work"><header class="rc-sec"><h2>Araştırmaya devam et</h2><span class="muted">yarım kalanlar, eksikler ve öncelikler</span></header>
-      ${group("Yarım kalan araştırmalar", open.length, `<a href="#/iddialar?dosya=1">Tüm dosyalar</a>`, half, "Açık araştırma dosyası yok. Bir iddianın sayfasında “Araştırma dosyası aç” ile başlanır.", true)}
-      <div class="wk-two">${group("Kaynak bekleyen iddialar", noEv.length || celNoDos.length, noEv.length ? "" : `<a href="#/iddialar?st=cel&prog=arastirilmadi">Dosyası açılmamış çelişkili iddialar</a>`, needSrc, "Kaynak bekleyen iddia yok.")}
-        ${group("Karşı kanıt bekleyenler", oneSided.length || null, "", needCounter, "Tek yanlı kanıtı olan dosya ya da konu yok.")}
-        ${group("Son görüntülenenler", null, "", seen, "Bu cihazda henüz bir kayıt açılmadı.")}
-        ${group("Öncelikli kontroller", openChecks, `<a href="#/kuyruk?tab=oto">${nf(autoN)} otomatik öneri</a>`, [...prioQ, ...prioC], "Bekleyen madde yok.")}</div></section>
-    <aside class="rc-act"><header class="rc-sec"><h2>Son aktiviteler</h2><span class="grow"></span><a href="#/rapor?tab=gecmis">İşlem geçmişi</a></header>
-      <ol class="actlist">${feed.map(x => `<li><a href="${x.h}"><span class="act-ic act-${x.ic}">${ic(x.ic)}</span><span class="act-b"><span class="act-k">${esc(x.k)}${x.s ? ` <em>${esc(clip(x.s, 40))}</em>` : ""}</span><span class="act-t">${esc(clip(x.l, 110))}</span></span><time>${relDay(x.t)}</time></a></li>`).join("") || `<li class="rc-empty">Henüz etkinlik yok.</li>`}</ol></aside></div>
-
   <section class="rc-disc"><header class="rc-sec"><h2>Keşif</h2><span class="muted">verilerden hesaplanan bağlantılar</span><span class="grow"></span><a href="#/grafik">Bilgi grafiğini aç</a></header>
     <div class="rc-disc-grid"><div class="rc-panel net"><header><h3>Birlikte anılan adlar</h3><span class="muted">en az 3 videoda birlikte geçenler · bir ada tıkla: profili</span></header>${homeNet(pairs) || `<div class="rc-empty">Ağ çizmek için yeterli ortak anılma yok.</div>`}
         <div class="rc-legend"><span class="nt-kisi"><i></i>kişi</span><span class="nt-yer"><i></i>yer</span><span class="nt-kavram"><i></i>kavram</span><span class="nt-olay"><i></i>olay</span><span class="muted">çizgi kalınlığı = ortak video sayısı</span></div></div>
@@ -187,13 +191,7 @@ function viewMerkez() {
       <div class="rc-col"><div class="rc-panel"><header><h3>Araştırma önerisi</h3><span class="muted">dosyası açılmamış bir iddia</span></header>${homeSuggestion() || `<div class="rc-empty">Öneri yok.</div>`}</div>
         <div class="rc-panel"><header><h3>Videolar arası çelişkiler</h3><span class="grow"></span><a href="#/karsilastir?tab=celiski">${nf(DB.xconf.length)} kayıt</a></header>${xc.map(c => `<a class="xc" href="#/karsilastir?tab=celiski&ad=${enc(c.ent.title)}"><b>${esc(c.ent.title)}</b><span>${esc(clip(unlink(c.text), 170))}</span></a>`).join("") || `<div class="rc-empty">Kayıtlı çelişki yok.</div>`}</div></div></div></section></div>`;
 }
-ACT["home-search"] = () => { const v = ($("#hs")?.value || "").trim(); if (v) location.hash = "#/ara?q=" + enc(v); };
-function drawHomeSearch() {
-  const box = $("#hsr"), v = ($("#hs")?.value || "").trim(); if (!box) return; if (v.length < 2) { box.innerHTML = ""; box.classList.remove("open"); return; }
-  const res = searchAll(v); box.classList.add("open");
-  box.innerHTML = res.length ? res.slice(0, 8).map(r => `<a class="gsi" href="${r.route}"><b><span class="hm-k">${r.type}</span> ${esc(r.label)}</b><span>${esc(r.sub)}</span></a>`).join("") + `<a class="gsall" href="#/ara?q=${enc(v)}">Tüm sonuçlar (${res.length}) — Enter</a>` : `<div class="gsg">Sonuç yok</div>`;
-}
-
+ACT["home-search"] = () => submitSearch($("#hs"));
 /* ================== 2. Videolar ================== */
 function viewVideolar(q) {
   const kanallar = uniq(DB.notes.map(n => n.kanal || "bilinmiyor")).sort(cmpTr);
@@ -212,7 +210,7 @@ function viewVideolar(q) {
 }
 let TR = { title: null, lines: [], hl: -1, url: null };
 function viewVideo(title, q) {
-  const n = DB.byTitle.get(title); if (!n) return `<div class="empty">Video notu bulunamadı: ${esc(title)}</div>`;
+  const n = DB.byTitle.get(title); if (!n) return emptyWithCuriosity(`“${esc(title)}” adlı bir video notu yok. <a href="#/videolar">Videolara dön</a>.`);
   const chips = arr => arr.map(entChip).join("") || `<span class="muted">—</span>`;
   const sec = n.sections.map(s => {
     if (s.title === "İddialar") return `<h2>İddialar <span class="cnt">${n.claims.length}</span></h2>${bar(n.stCount)}<div class="clist">${n.claims.map(c => claimRow(c, { src: false })).join("")}</div>`;
@@ -227,7 +225,7 @@ function viewVideo(title, q) {
     ${pageHead(n.title, `${esc(n.kanal || "kanal bilinmiyor")} · ${n.sure} dk · ${n.claims.length} iddia${n.added ? " · eklendi " + fmtDate(n.added) : ""}`,
     `${canEdit() ? `<button class="btn" data-act="raw-edit" data-rel="${esc(n.rel)}" data-title="${esc(n.title)}">Notu düzenle</button>` : ""}${hasSide ? `<a class="btn" href="${qhref("video/" + enc(n.title), q, { tr: showTr ? "0" : "" })}">${showTr ? "Videoyu gizle" : "Video / transkript"}</a>` : ""}${n.youtube ? `<a class="btn" href="${esc(n.youtube)}" target="_blank" rel="noopener">YouTube ↗</a>` : ""}<a class="btn" href="#/rapor?video=${enc(n.title)}">Rapor</a>`)}
     <div class="kvs">${kvRow("Anlatıcı", chips(n.anlatici))}${kvRow("Konular", n.tags.map(t => `<a class="chip tag" href="#/videolar?konu=${enc(t)}">${esc(KONU[t] || t)}</a>`).join(""))}${kvRow("Yerler", chips(n.yerler))}${kvRow("Kavramlar", chips(n.kavramlar))}${kvRow("Kişiler", chips(n.kisiler))}${kvRow("Dosya", `<span class="small muted">${esc(n.dosya)}</span>`)}${n.yayin ? kvRow("Yayın tarihi", esc(n.yayin)) : ""}</div>
-    ${sec}</div>
+    ${sec}${curiositySection([...n.kavramlar, ...n.yerler, ...n.kisiler], 2)}</div>
     ${showTr ? `<aside class="trp" id="tr"><header><b>Video / Transkript</b>${canEdit() ? `<button class="btn tiny" data-act="video-dir">${store.video ? "Yerel video ✓" : "Yerel videoyu bağla"}</button>` : ""}</header><div id="vidbox"></div>
       ${trAvail ? `<input class="inp" id="tsearch" placeholder="Transkriptte ara…"><div class="lines" id="tlines"><div class="empty">Yükleniyor…</div></div>` : `<div class="empty pad">Transkript çevrim içi pakette yer almıyor. Dakikaya tıklayınca YouTube videosu o andan oynar.</div>`}</aside>` : ""}
   </div>`;
@@ -298,7 +296,7 @@ function evCard(d, e) {
 }
 function viewIddia(key) {
   let c = DB.claimByKey.get(key), d = c ? c.dossier : DB.dossiers.get(key);
-  if (!c && !d) return `<div class="empty">İddia bulunamadı. Not dışarıda değişmiş olabilir; <a href="#/iddialar">iddia listesine dön</a>.</div>`;
+  if (!c && !d) return emptyWithCuriosity(`İddia bulunamadı. Not dışarıda değişmiş olabilir; <a href="#/iddialar">iddia listesine dön</a>.`);
   const title = d ? d.baslik : clip(unlink(c.text), 90); const text = c ? c.text : d.metin;
   const evs = d ? d.ev : [], ok = evs.filter(e => e.onay), pend = evs.filter(e => !e.onay);
   const col = (yon, label, cls) => { const a = ok.filter(e => e.yon === yon); return `<div class="evcol evc-${cls}"><h3>${label} <span class="cnt">${a.length}</span></h3>${a.map(e => evCard(d, e)).join("") || `<div class="empty small">Kayıt yok.</div>`}</div>`; };
@@ -320,7 +318,7 @@ function viewIddia(key) {
   ${!c ? `<div class="callout warn">Bu dosyanın bağlı olduğu iddia satırı video notunda bulunamadı (satır silinmiş ya da kimliği kaldırılmış olabilir). Dosya içeriği korunuyor.</div>` : ""}
   <div class="dz"><div class="dz-main"><section class="panel dz-claim"><div class="rc-eyebrow">Videoda söylenen</div><blockquote class="claim">${inline(text)}</blockquote>
     ${c && c.conflict ? `<div class="conflict"><b>Çelişki:</b> ${inline(c.conflict)}</div>` : ""}</section>
-  ${!d ? `<div class="callout">Araştırma dosyası; sade açıklama, destekleyen ve karşı çıkan kanıtlar, kaynaklar ve araştırmacı değerlendirmesini bu iddiaya bağlar. ${E ? "Açmak için sağ üstteki düğmeyi kullan; video notu değişmez, dosya ayrı bir kayıt olarak 40-Kanitlar altına yazılır." : "Dosya açmak için yerel sürümü kullan."}</div>` : `
+  ${!d ? `<div class="callout">Araştırma dosyası; sade açıklama, destekleyen ve karşı çıkan kanıtlar, kaynaklar ve araştırmacı değerlendirmesini bu iddiaya bağlar. ${E ? "Açmak için yukarıdaki düğmeyi kullan; video notu değişmez, dosya ayrı bir kayıt olarak 40-Kanitlar altına yazılır." : "Dosya açmak için yerel sürümü kullan."}</div>` : `
   <section class="panel"><h2>Sade açıklama</h2><div class="md">${d.sade ? mdRender(d.sade) : `<span class="muted">Henüz yazılmadı.</span>`}</div></section>
   <section class="panel"><h2>Kanıtlar <span class="cnt">${ok.length}</span></h2>
     <div class="cols c3 evcols">${col("destekliyor", "Destekleyen", "des")}${col("karşı çıkıyor", "Karşı çıkan", "kar")}${col("bağlam", "Bağlam / nötr", "bag")}</div>
@@ -329,6 +327,7 @@ function viewIddia(key) {
     ${d.notlar ? `<h3>Notlar</h3><div class="md">${mdRender(d.notlar)}</div>` : ""}</section>`}
   ${c ? `<section class="panel"><h2>Benzer iddialar <span class="muted small">otomatik öneri; aynı iddia olduğu varsayılmaz</span></h2>
     ${sim.length ? `<div class="clist">${sim.map(x => `<div class="simrow"><span class="score" title="Benzerlik">${Math.min(100, Math.round(x.s * 100))}</span>${claimRow(x.c)}</div>`).join("")}</div>${E ? `<p><button class="btn" data-act="cluster-new" data-keys="${esc([c.key, ...sim.slice(0, 5).map(x => x.c.key)].join("|"))}">Seçerek karşılaştırma kümesi oluştur</button></p>` : ""}` : `<div class="empty">Benzer iddia bulunamadı.</div>`}</section>` : ""}
+  ${c ? curiositySection(c.ents, 1) : ""}
   </div><aside class="dz-rail"><section class="panel"><h2>Künye</h2>${kunye}</section>${denge}${notes.length || clusters.length ? `<section class="panel"><h2>Bağlantılar</h2>${notes.map(n => `<a class="chip" href="#/defter/${n.id}">${esc(DEFTER_TUR[n.tur])}: ${esc(n.title)}</a>`).join("")}${clusters.map(k => `<a class="chip" href="#/karsilastir?tab=kume&k=${k.id}">Küme: ${esc(k.baslik)}</a>`).join("")}</section>` : ""}${hist.length ? `<section class="panel"><h2>Değişiklik geçmişi</h2>${histList(hist)}</section>` : ""}</aside></div>`;
 }
 ACT["dossier-open"] = async el => { const c = DB.claimByKey.get(el.dataset.key); const id = await openDossier(c); toast("Araştırma dosyası açıldı"); location.hash = "#/iddia/" + id; render(); };
@@ -415,7 +414,7 @@ ACT["src-del"] = async el => { const s = DB.sources.get(el.dataset.id); const n 
 ACT["src-pdf"] = el => { const s = DB.sources.get(el.dataset.id); const inp = document.createElement("input"); inp.type = "file"; inp.accept = "application/pdf,.pdf"; inp.onchange = async () => { try { const f = inp.files[0]; if (!f) return; store.guard(); const rel = `${DIRS.ekler}/${s.id} ${fileSafe(f.name)}`; await store.be.write(rel, f); s.dosya = rel; await saveSource(s); commit("PDF eklendi"); } catch (e) { showError(e); } }; inp.click(); };
 ACT["src-open-pdf"] = async el => { try { const f = await store.be.file(el.dataset.rel); window.open(URL.createObjectURL(new Blob([f], { type: "application/pdf" })), "_blank"); } catch (e) { toast("Dosya açılamadı. PDF ekleri yalnız yerel sürümde ve klasör bağlıyken açılır.", "err"); } };
 function viewKaynak(id) {
-  const s = DB.sources.get(id); if (!s) return `<div class="empty">Kaynak kaydı bulunamadı.</div>`;
+  const s = DB.sources.get(id); if (!s) return emptyWithCuriosity(`Kaynak kaydı bulunamadı. <a href="#/kaynaklar">Kaynaklara dön</a>.`);
   const sc = sourceScore(s), uses = DB.evBySource.get(s.id) || [], E = canEdit(); const hist = DB.history.filter(h => h.rel === s.rel).slice(0, 10);
   const rel = uniq([...s.ilgili.matchAll(/\[\[([^\]|]+)/g)].map(m => m[1]));
   return `<div class="crumb"><a href="#/kaynaklar">Kanıtlar ve Kaynaklar</a> /</div>${pageHead(s.ad, `${esc(catName(s.kategori))}${s.yazar ? " · " + esc(s.yazar) : ""}${s.yayin_tarihi ? " · " + esc(s.yayin_tarihi) : ""} · ${s.id}`,

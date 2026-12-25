@@ -172,6 +172,11 @@ function parseClusters(text) {
   return out;
 }
 const clusterLine = c => kvLine([["küme", c.id], ["başlık", c.baslik], ["iddialar", c.iddialar.join(", ")], ["ortak", c.ortak], ["çelişen", c.celisen], ["eksik", c.eksik], ["onay", c.onay]]);
+/* Kullanıcının kendi merak kartları (hazır kartlar curiosities-data.js içindedir) */
+function parseCuriosities(text) {
+  return (text || "").split("\n").filter(l => /^- merak:/.test(l)).map(kvParse).map(f => ({ id: f["merak"], kind: Object.keys(CURIOSITY_KINDS).find(k => fold(CURIOSITY_KINDS[k].label) === fold(f["tür"])) || "legend", topic: f["konu"] || "Diğer", title: f["başlık"] || "", text: f["metin"] || "", source: [f["kaynak"] || "", /^https?:\/\//i.test(f["adres"] || "") ? f["adres"] : ""], related: unlink(f["ilgili"] || "").split(",").map(s => s.trim()).filter(Boolean), added: f["eklendi"] || "", custom: true })).filter(c => c.id && c.title);
+}
+const curiosityLine = c => kvLine([["merak", c.id], ["başlık", c.title], ["metin", c.text], ["tür", CURIOSITY_KINDS[c.kind].label], ["konu", c.topic], ["kaynak", c.source[0]], ["adres", c.source[1]], ["ilgili", c.related.join(", ")], ["eklendi", c.added]]);
 function parseHistory(text) {
   const out = []; (text || "").split("\n").forEach(l => { const m = l.match(/^- (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) \| (.*)$/); if (!m) return; const f = kvParse("- " + m[2]); out.push({ at: m[1], tur: f["tür"] || "", rel: f["kayıt"] || "", oz: f["öz"] || "", once: f["önce"] || "", sonra: f["sonra"] || "" }); });
   return out;
@@ -179,13 +184,13 @@ function parseHistory(text) {
 const listFile = (title, lines) => `---\ntype: analiz\ntitle: ${fmQ(title)}\ntags: [tur/analiz]\n---\n## Kayıtlar\n${lines.join("\n")}\n`;
 
 /* ================== Veritabanı (bellekte dizin) ================== */
-const DB = { notes: [], byTitle: new Map(), claims: [], claimByKey: new Map(), ents: new Map(), entNotes: new Map(), events: new Map(), timelineRaw: [], books: [], checks: [], xconf: [], speakers: [], dossiers: new Map(), sources: new Map(), defter: new Map(), queue: [], clusters: [], history: [], reports: [], errors: [], ids: new Set(), alias: new Map(), fileIndex: new Map(), evBySource: new Map(), search: [] };
+const DB = { notes: [], byTitle: new Map(), claims: [], claimByKey: new Map(), ents: new Map(), entNotes: new Map(), events: new Map(), timelineRaw: [], books: [], checks: [], xconf: [], speakers: [], dossiers: new Map(), sources: new Map(), defter: new Map(), queue: [], clusters: [], curiosities: [], history: [], reports: [], errors: [], ids: new Set(), alias: new Map(), fileIndex: new Map(), evBySource: new Map(), search: [] };
 /* İddia parmak izi: metnin katlanmış hâlinin özeti. Dosyayı, video notuna dokunmadan iddia satırına bağlar. */
 const claimFp = text => hash32(fold(unlink(text)).replace(/[^a-z0-9]+/g, " ").trim());
 function genId(prefix) { let id; do { id = prefix + "-" + Math.random().toString(36).slice(2, 8).padEnd(6, "0"); } while (DB.ids.has(id)); DB.ids.add(id); return id; }
 function rebuild() {
   const F = store.files;
-  Object.assign(DB, { notes: [], entNotes: new Map(), events: new Map(), timelineRaw: [], books: [], dossiers: new Map(), sources: new Map(), defter: new Map(), queue: [], clusters: [], history: [], reports: [], errors: [], ids: new Set(), alias: new Map(), fileIndex: new Map(), evBySource: new Map(), _sim: null, _search: null, dupIds: [], orphans: [] });
+  Object.assign(DB, { notes: [], entNotes: new Map(), events: new Map(), timelineRaw: [], books: [], dossiers: new Map(), sources: new Map(), defter: new Map(), queue: [], clusters: [], curiosities: [], history: [], reports: [], errors: [], ids: new Set(), alias: new Map(), fileIndex: new Map(), evBySource: new Map(), _sim: null, _search: null, dupIds: [], orphans: [] });
   const put = (map, r, rel) => { if (map.has(r.id)) DB.dupIds.push({ id: r.id, a: map.get(r.id).rel, b: rel }); else map.set(r.id, r); };
   for (const [rel, text] of F) {
     try {
@@ -197,6 +202,7 @@ function rebuild() {
       else if (rel.startsWith(DIRS.olay + "/")) { const e = parseEvent(rel, text); DB.events.set(e.title, e); }
       else if (rel === F_KUYRUK) DB.queue = parseQueue(text);
       else if (rel === F_KUME) DB.clusters = parseClusters(text);
+      else if (rel === F_MERAK) DB.curiosities = parseCuriosities(text);
       else if (rel.startsWith(DIRS.defter + "/")) { const n = parseDefter(rel, text); if (n.id) put(DB.defter, n, rel); else DB.errors.push({ rel, msg: "id alanı yok" }); }
       else if (rel.startsWith(DIRS.rapor + "/")) DB.reports.push({ rel, title: fmGet(parseFront(text).fm, "title") || baseName(rel), text });
       else if (rel.startsWith(DIRS.gecmis + "/") && /\/\d{4}-\d{2}\.md$/.test(rel)) DB.history.push(...parseHistory(text));
@@ -222,7 +228,7 @@ function rebuild() {
   }
   for (const col of [DB.dossiers, DB.sources, DB.defter]) for (const r of col.values()) { DB.ids.add(r.id); DB.fileIndex.set(baseName(r.rel), r); }
   for (const r of [...DB.entNotes.values(), ...DB.events.values(), ...DB.notes]) if (r.id) DB.ids.add(r.id);
-  DB.queue.forEach(q => DB.ids.add(q.id)); DB.clusters.forEach(c => DB.ids.add(c.id));
+  DB.queue.forEach(q => DB.ids.add(q.id)); DB.clusters.forEach(c => DB.ids.add(c.id)); DB.curiosities.forEach(c => DB.ids.add(c.id));
   // takma adlar
   for (const r of [...DB.entNotes.values(), ...DB.events.values()]) for (const a of r.aliases || []) DB.alias.set(fold(a), r.title);
   // varlıklar
@@ -371,6 +377,9 @@ async function saveDefter(n, isNew) {
 async function writeList(rel, title, lines) { await store.write(rel, listFile(title, lines)); }
 async function saveQueue() { await writeList(F_KUYRUK, "Araştırma kuyruğu", DB.queue.map(queueLine)); }
 async function saveClusters() { await writeList(F_KUME, "Karşılaştırma kümeleri", DB.clusters.map(clusterLine)); }
+async function writeCuriosities(list) { await writeList(F_MERAK, "Merak kartları", list.map(curiosityLine)); }
+async function saveCuriosity(c, isNew) { await writeCuriosities(isNew ? [...DB.curiosities, c] : DB.curiosities.map(x => x.id === c.id ? c : x)); await store.log(isNew ? "merak-eklendi" : "merak-guncellendi", F_MERAK, c.title, "", CURIOSITY_KINDS[c.kind].label); }
+async function removeCuriosity(c) { await writeCuriosities(DB.curiosities.filter(x => x.id !== c.id)); await store.log("merak-silindi", F_MERAK, c.title, "", "silindi"); }
 async function toggleCheck(ch, done) {
   await editLine(ch.rel, ch.idx, ch.line, l => l.replace(/^- \[[ xX]\] /, done ? "- [x] " : "- [ ] "), { what: `Kontrol maddesi ${done ? "tamamlandı" : "açık"} olarak işaretlenecek.` });
   await store.log("kontrol", ch.rel, clip(unlink(ch.text), 160), done ? "açık" : "tamam", done ? "tamam" : "açık"); commit(done ? "İşaretlendi" : "İşaret kaldırıldı");

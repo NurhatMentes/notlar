@@ -23,4 +23,5 @@ Veri modeli: `_arac/MIMARI.md`. Notların klasörü: `10-Kaynaklar` ile aynı di
 
 ## Diğer işler
 - **Yeni video notu**: `_arac/not_brief.md`. Not yazıldıktan sonra yeni iddiaları mevcut arşivle karşılaştır; benzerlerini `60-Arastirma/_Kuyruk.md` dosyasına "benzer iddia: karşılaştırılacak" maddesi olarak ekle (küme oluşturma kararı kullanıcınındır).
+- **Merak kartı**: `60-Arastirma/_Merak.md` (biçim: MIMARI.md). Yalnız kaynağını açıp okuduğun bilgiyi yaz; kaynak adı ve adresi zorunlu. Tartışmalıysa tür `Araştırmacı görüşü`, efsaneyse `Rivayet`. Kullanıcının notlarındaki bir iddiayı kanıt saymadan karta çevirme.
 - **Rapor**: `70-Raporlar/` altına `type: rapor` frontmatter'ıyla yaz; rapor metninde YZ çıkarımlarını "YZ değerlendirmesi" başlığı altında ayır.

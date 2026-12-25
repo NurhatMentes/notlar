@@ -6,7 +6,7 @@ const DIRS = {
   rapor: "70-Raporlar", gecmis: "80-Gecmis", surum: "80-Gecmis/surumler", tr: "90-Dokumler"
 };
 const DATA_TOP = ["10-Kaynaklar", "20-Kavramlar", "30-Analiz", "40-Kanitlar", "50-Olaylar", "60-Arastirma", "70-Raporlar", "80-Gecmis"];
-const F_KUYRUK = DIRS.defter + "/_Kuyruk.md", F_KUME = DIRS.defter + "/_Karsilastirmalar.md";
+const F_KUYRUK = DIRS.defter + "/_Kuyruk.md", F_KUME = DIRS.defter + "/_Karsilastirmalar.md", F_MERAK = DIRS.defter + "/_Merak.md";
 
 /* ================== IndexedDB (klasör bağlantısını hatırlamak için) ================== */
 const idb = {

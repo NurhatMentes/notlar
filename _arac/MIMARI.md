@@ -77,6 +77,9 @@ Hipotez bölümleri: Hipotez, Destekleyen kaynaklar, Karşıt kaynaklar, Test ed
 ### Karşılaştırma kümeleri — `60-Arastirma/_Karsilastirmalar.md`
 `- küme: c-… | başlık: … | iddialar: i-a, i-b | ortak: … | çelişen: … | eksik: … | onay: tarih`. Otomatik benzerlik yalnız öneridir; küme kullanıcı onayıyla kaydedilir.
 
+### Merak kartları — `60-Arastirma/_Merak.md`
+Uygulamadan eklenen kartlar. Satır: `- merak: m-xxxxxx | başlık: … | metin: … | tür: Belgeli / Araştırmacı görüşü / Rivayet | konu: … | kaynak: … | adres: https://… | ilgili: Ad 1, Ad 2 | eklendi: YYYY-AA-GG`. `ilgili` adları geçen sayfalarda kart kendiliğinden görünür. Hazır kartlar bu dosyada değil, `app/js/curiosities-data.js` içindedir.
+
 ### Geçmiş — `80-Gecmis/YYYY-AA.md`
 `- 2026-12-12 14:03 | tür: iddia-durum | kayıt: <dosya> | öz: … | önce: … | sonra: …`
 
@@ -93,3 +96,17 @@ Tek dizin (tüm kayıt türleri), Türkçe harf katlama. `searchProviders` dizis
 - **Geri yükleme**: `readBackup` (JSON/ZIP doğrulama) → `restorePlan` (yeni/farklı/aynı) → `restoreApply` (seçilenler, bayt bayt).
 - **Deneme alanı**: `?deneme=1`, tarayıcının özel dosya sistemi (OPFS); gerçek klasörle aynı `FsBackend` kodu.
 - **Öz-test**: `fsSelfTest` bağlı klasörde `zz-oztest-…` alt klasöründe çalışır, sonunda siler.
+
+## Ek (2026-12-25): Merak Dolabı, ekran açıklamaları ve tasarım v4
+| Dosya | Görevi |
+|---|---|
+| `app/js/curiosities-data.js` | Hazır kartlar (`CURIOSITIES`), kesinlik türleri (`CURIOSITY_KINDS`), köprü anları (`TIME_ANCHORS`). Yalnız veri; **herkese açıktır**, arşivden bilgi yazılmaz |
+| `app/js/curiosities.js` | Kart bileşeni, günün merakı, Zaman Köprüsü, arşivden hesaplanan kartlar, kart ekleme/düzenleme |
+| `app/js/guide.js` | "Bu ekran nasıl okunur?" açıklamaları. Yeni sayfa eklenince `GUIDES`'a anahtarı eklenir; durum açıklamaları `ST`'den okunur |
+
+- **Serpiştirme**: `curiositySection(adlar, sınır)` bir sayfadaki adlarla eşleşen kartları basar, eşleşme yoksa hiçbir şey basmaz. Video, iddia, varlık sayfaları kullanır. Boş sonuçlarda `emptyWithCuriosity(ileti)`.
+- **Zaman Köprüsü**: kemer genişliği yıl farkıyla orantılıdır; payı %7'nin altındaki kemer görünür kalsın diye büyütülür, sayı gerçektir. Sıfır yılı olmadığından M.Ö.→M.S. farkı bir eksik hesaplanır.
+- **"Arşivinden" kartları** yalnız sayımdır, hüküm değildir; her kart "Nasıl hesaplandı?" satırı taşır.
+- **Arama**: üst çubuk (`#gs`) ve ana ekran (`#hs`) aynı `drawSearch` işlevini kullanır; sayfa adları da aranır.
+- **Renkler** `app/app.css` başındaki `:root` bloğundadır. Tür renkleri (`--t-*`) grafik, çizelge ve envanterde ortaktır; altın (`--gold`) yalnız merak kartlarındadır. Durum renkleri her zaman yazıyla birlikte kullanılır.
+- **Yazı tipleri** `app/fonts/` içindedir (Marcellus, Commissioner; OFL 1.1). Dış istek yoktur.
